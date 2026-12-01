@@ -185,11 +185,11 @@ export async function renderReportPdf(
       }
       section = v.section ?? '';
       const name = niceName(v.parameterName === 'Result' ? t.testName : v.parameterName);
-      // Rows get breathing space (about 5 pt between lines) so values are easy to read on paper.
-      const rowH = Math.max(17, doc.heightOfString(v.range || '-', { width: colW[3] }) + 7, doc.heightOfString(name, { width: colW[0] }) + 7);
+      // Rows get breathing space (about 9 pt between lines) so values are easy to read on paper.
+      const rowH = Math.max(21, doc.heightOfString(v.range || '-', { width: colW[3] }) + 11, doc.heightOfString(name, { width: colW[0] }) + 11);
       ensure(rowH + 2);
       const top = doc.y;
-      const y = top + 3.5;
+      const y = top + 5.5;
       const flag = FLAG_LABEL[v.flag];
       doc.fillColor(COLORS.ink).font('Helvetica').fontSize(9).text(name, colX[0], y, { width: colW[0] });
       doc.fillColor(COLORS.ink).font('Helvetica-Bold').fontSize(9.3)
