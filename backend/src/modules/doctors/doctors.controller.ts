@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { AuthUser } from '../../common/types';
 import { ApiZodBody, ApiZodQuery, CurrentUser, RequirePermissions, ZodBody, ZodQuery } from '../../decorators';
 import { patchOf } from '../../utils';
-import { DoctorDto, DoctorQuery, DoctorsService } from './doctors.service';
+import { DoctorDto, DoctorPaymentsQuery, DoctorQuery, DoctorsService } from './doctors.service';
 
 const PartialDoctor = patchOf(DoctorDto);
 
@@ -25,6 +25,14 @@ export class DoctorsController {
   @RequirePermissions('doctors.read')
   stats(@Param('id') id: string) {
     return this.doctors.stats(id);
+  }
+
+  /** Doctor's payment (commission) for a month or any date range: totals, per month, per order. */
+  @Get(':id/payments')
+  @RequirePermissions('doctors.read', 'billing.read')
+  @ApiZodQuery(DoctorPaymentsQuery)
+  payments(@Param('id') id: string, @ZodQuery(DoctorPaymentsQuery) q: z.infer<typeof DoctorPaymentsQuery>) {
+    return this.doctors.payments(id, q);
   }
 
   @Post()

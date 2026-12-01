@@ -322,6 +322,21 @@ tbody > tr:nth-child(n + 16) { animation-delay: 450ms; }
   .print-break-before {
     break-before: page;
   }
+  /* Clinical report: the footer (verification line, doctors' names, proviso, print details) sits at the
+     bottom of EVERY printed page, also on 2-page reports. Chrome repeats fixed elements on each page; the
+     body's bottom padding (repeated per page by box-decoration-break: clone) keeps results above it.
+     --report-footer-h is the footer's measured height (set by ReportDocument). */
+  body:has(.report-footer) {
+    padding-bottom: calc(var(--report-footer-h, 46mm) + 14mm) !important;
+  }
+  .report-footer {
+    position: fixed;
+    left: 12mm;
+    right: 12mm;
+    bottom: 9mm;
+    margin: 0 !important;
+    background: #fff;
+  }
   thead {
     display: table-header-group;
   }

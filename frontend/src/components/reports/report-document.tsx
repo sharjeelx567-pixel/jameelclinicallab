@@ -1,4 +1,6 @@
-import { Fragment, type ReactNode } from 'react';
+'use client';
+
+import { Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { Barcode, QrCode } from '@/components/shared/codes';
 import { LabLogoMark } from '@/components/shared/lab-logo';
 import { FLAG_META } from '@/constants';
@@ -49,6 +51,22 @@ export function ReportDocument({
       ? current.signatories
       : [...new Set([...s.verifiedBy, ...s.technicians])].filter(Boolean).map((name) => ({ name }));
   if (!staff.length) staff.push({ name: '—' });
+  // Printing: the footer is fixed to the bottom of EVERY page (see .report-footer in globals.css).
+  // Its measured height reserves the same space at the bottom of each page so results never run under it.
+  const footerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--report-footer-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--report-footer-h');
+    };
+  }, []);
   const Row = ({ k, v }: { k: string; v?: ReactNode }) => (
     <div className="grid grid-cols-[7.8rem_1fr] gap-1 py-[1px]">
       <span className="text-slate-900">{k}</span>
@@ -57,7 +75,7 @@ export function ReportDocument({
   );
 
   return (
-    <article className="print-area print-doc relative mx-auto flex min-h-[273mm] w-full max-w-[210mm] flex-col overflow-hidden bg-white p-[10mm] text-[10pt] font-medium leading-snug text-black shadow-elevated print:min-h-[245mm] print:overflow-visible sm:p-[12mm]">
+    <article className="print-area print-doc relative mx-auto flex min-h-[273mm] w-full max-w-[210mm] flex-col overflow-hidden bg-white p-[10mm] text-[10pt] font-medium leading-snug text-black shadow-elevated print:min-h-0 print:overflow-visible sm:p-[12mm]">
       {watermark && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
           <span className={cn('-rotate-[30deg] select-none text-[64pt] font-black tracking-widest opacity-[0.07] sm:text-[88pt]', report.status === 'superseded' ? 'text-red-700' : 'text-slate-900')}>{report.status.toUpperCase()}</span>
@@ -151,8 +169,8 @@ export function ReportDocument({
         ))}
       </section>
 
-      {/* Footer pinned to the bottom of the page */}
-      <footer className="print-avoid-break mt-auto pt-6 text-[9pt]">
+      {/* Footer: at the bottom of the sheet on screen; when printed, at the bottom of EVERY page. */}
+      <footer ref={footerRef} className="report-footer print-avoid-break mt-auto pt-6 text-[9pt] print:pt-0">
         <p className="flex flex-wrap justify-between gap-x-4 border-b-2 border-slate-800 pb-0.5 text-[9pt] font-semibold">
           <span>Electronically verified, no signature(s) required.</span>
           <span className="font-bold">Not valid for any court</span>

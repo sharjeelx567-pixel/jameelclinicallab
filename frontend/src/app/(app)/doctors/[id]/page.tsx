@@ -16,6 +16,7 @@ import { useApi } from '@/hooks/use-api';
 import { formatDate, formatMoney } from '@/lib/utils';
 import { doctorsService } from '@/services/patients.service';
 import { DoctorDialog } from '@/features/doctors/doctor-dialog';
+import { DoctorPayments } from '@/features/doctors/doctor-payments';
 
 export default function DoctorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -32,8 +33,9 @@ export default function DoctorDetailPage() {
         <StatCard label="Referred orders" value={totals.orders} icon={ClipboardList} />
         <StatCard label="Referred patients" value={totals.patients} icon={Users} tone="info" />
         <StatCard label="Billed revenue" value={formatMoney(totals.revenue)} icon={Banknote} tone="success" />
-        <StatCard label="Estimated commission" value={formatMoney(totals.estimatedCommission)} hint="Per configured rule, before settlement" icon={Percent} tone="warning" />
+        <StatCard label="Doctor payment (all time)" value={formatMoney(totals.estimatedCommission)} hint="Per configured rule; see the month below" icon={Percent} tone="warning" />
       </div>
+      {can('billing.read') && <DoctorPayments doctorId={d.id} />}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card>
           <CardHeader><CardTitle>Contact</CardTitle></CardHeader>

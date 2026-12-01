@@ -51,9 +51,20 @@ export interface DoctorStats {
   referredPatients: Array<{ id: string; mrNumber: string; name: string; createdAt: string }>;
 }
 
+export interface DoctorPaymentTotals { orders: number; billed: number; received: number; balance: number; commission: number }
+export interface DoctorPayments {
+  doctor: { id: string; name: string; commission: { type: 'none' | 'percent' | 'fixed'; value: number } };
+  from: string;
+  to: string;
+  totals: DoctorPaymentTotals;
+  months: Array<DoctorPaymentTotals & { month: string }>;
+  orders: Array<{ id: string; orderNumber: string; patientName: string; date: string; createdAt: string; tests: number; total: number; received: number; balance: number; commission: number; status: string }>;
+}
+
 export const doctorsService = {
   list: (q: { q?: string; status?: string; limit?: number; cursor?: string } = {}) => api.get<Paginated<Doctor>>('/doctors', { limit: 100, ...q }),
   stats: (id: string) => api.get<DoctorStats>(`/doctors/${id}`),
+  payments: (id: string, from: string, to: string) => api.get<DoctorPayments>(`/doctors/${id}/payments`, { from, to }),
   create: (input: Partial<Doctor>) => api.post<Doctor>('/doctors', input),
   update: (id: string, input: Partial<Doctor>) => api.patch<Doctor>(`/doctors/${id}`, input),
 };

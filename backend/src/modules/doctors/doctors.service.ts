@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import type { DoctorDoc, OrderDoc, PatientDoc } from '../../common/entities';
-import { notFound } from '../../common/errors';
+import { badRequest, notFound } from '../../common/errors';
 import { AuthUser, toActor } from '../../common/types';
 import { C, DataStore, WhereClause } from '../../database/data-store';
-import { buildSearchTokens, diff, normalizeSearch, optionalText, paginationQuery, requiredText } from '../../utils';
+import { getEnv } from '../../config/env';
+import { buildSearchTokens, diff, isoDate, labDateKey, labDayStart, normalizeSearch, optionalText, paginationQuery, requiredText } from '../../utils';
 import { AuditService } from '../audit-logs/audit.service';
 import { usage } from '../../common/usage-monitor';
 
@@ -29,6 +30,18 @@ export async function touchDoctors(store: DataStore): Promise<void> {
 }
 
 export const DoctorQuery = paginationQuery.extend({ q: z.string().max(60).optional(), status: z.enum(['active', 'inactive']).optional() });
+
+/** Doctor payments for a period: lab calendar days `from`..`to` (inclusive), at most one year. */
+export const DoctorPaymentsQuery = z.object({ from: isoDate, to: isoDate });
+
+const DAY_MS = 86_400_000;
+/** Doctor's share of one order under the doctor's rule (percent of the bill after discount, or a fixed amount per order). */
+const orderCommission = (doctor: DoctorDoc, order: OrderDoc) =>
+  doctor.commission?.type === 'percent'
+    ? (order.billing.total * doctor.commission.value) / 100
+    : doctor.commission?.type === 'fixed'
+      ? doctor.commission.value
+      : 0;
 
 @Injectable()
 export class DoctorsService {
@@ -106,18 +119,74 @@ export class DoctorsService {
         testCounts.set(item.testId, e);
       }
     const revenue = active.reduce((s, o) => s + o.billing.total, 0);
-    const commission =
-      doctor.commission?.type === 'percent'
-        ? (revenue * doctor.commission.value) / 100
-        : doctor.commission?.type === 'fixed'
-          ? active.length * doctor.commission.value
-          : 0;
+    const commission = active.reduce((sum, o) => sum + orderCommission(doctor, o), 0);
     return {
       doctor: { ...doctor, searchTokens: undefined },
       totals: { orders: active.length, patients: patients.items.length, revenue, estimatedCommission: Math.round(commission) },
       tests: [...testCounts.values()].sort((a, b) => b.count - a.count),
       recentOrders: active.slice(0, 20).map((o) => ({ id: o.id, orderNumber: o.orderNumber, patientName: o.patientName, total: o.billing.total, status: o.status, createdAt: o.createdAt })),
       referredPatients: patients.items.map((p) => ({ id: p.id, mrNumber: p.mrNumber, name: p.name, createdAt: p.createdAt })),
+    };
+  }
+
+  /**
+   * Payments for a chosen period (a month or any date range): the doctor's referred orders in that
+   * period, what was billed and received, and the doctor's share under the commission rule —
+   * in total, per month, and order by order. Cancelled orders are excluded.
+   */
+  async payments(id: string, q: z.infer<typeof DoctorPaymentsQuery>) {
+    if (q.from > q.to) throw badRequest('INVALID_PERIOD', 'The start date must be on or before the end date');
+    const tz = getEnv().LAB_TIMEZONE;
+    const fromAt = labDayStart(tz, new Date(`${q.from}T12:00:00Z`));
+    const toAt = labDayStart(tz, new Date(Date.parse(`${q.to}T12:00:00Z`) + DAY_MS)); // start of the day after `to`
+    if (toAt.getTime() - fromAt.getTime() > 367 * DAY_MS) throw badRequest('PERIOD_TOO_LONG', 'Choose a period of at most one year');
+    const doctor = await this.get(id);
+    const orders: OrderDoc[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await this.store.query<OrderDoc>(C.orders, {
+        where: [
+          { field: 'doctorId', op: '==', value: id },
+          { field: 'createdAt', op: '>=', value: fromAt.toISOString() },
+          { field: 'createdAt', op: '<', value: toAt.toISOString() },
+        ],
+        orderBy: { field: 'createdAt', direction: 'desc' },
+        limit: 500,
+        cursor,
+      });
+      orders.push(...page.items);
+      cursor = page.nextCursor ?? undefined;
+    } while (cursor && orders.length < 20_000);
+    const active = orders.filter((o) => o.status !== 'cancelled');
+    const rows = active.map((o) => ({
+      id: o.id,
+      orderNumber: o.orderNumber,
+      patientName: o.patientName,
+      date: labDateKey(tz, new Date(o.createdAt)),
+      createdAt: o.createdAt,
+      tests: o.items.length,
+      total: o.billing.total,
+      received: o.billing.paid - o.billing.refunded,
+      balance: o.billing.balance,
+      commission: Math.round(orderCommission(doctor, o)),
+      status: o.status,
+    }));
+    const sum = (list: typeof rows) => ({
+      orders: list.length,
+      billed: list.reduce((n, r) => n + r.total, 0),
+      received: list.reduce((n, r) => n + r.received, 0),
+      balance: list.reduce((n, r) => n + r.balance, 0),
+      commission: list.reduce((n, r) => n + r.commission, 0),
+    });
+    const byMonth = new Map<string, typeof rows>();
+    for (const r of rows) byMonth.set(r.date.slice(0, 7), [...(byMonth.get(r.date.slice(0, 7)) ?? []), r]);
+    return {
+      doctor: { id: doctor.id, name: doctor.name, commission: doctor.commission ?? { type: 'none' as const, value: 0 } },
+      from: q.from,
+      to: q.to,
+      totals: sum(rows),
+      months: [...byMonth.entries()].sort(([a], [b]) => (a < b ? 1 : -1)).map(([month, list]) => ({ month, ...sum(list) })),
+      orders: rows,
     };
   }
 }

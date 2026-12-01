@@ -635,3 +635,27 @@ describe('Doctor typed at registration', () => {
     expect(again.body.data.items.filter((d: { name: string }) => d.name === 'Dr. Hand Typed')).toHaveLength(1);
   });
 });
+
+describe('Doctor payments for a month or date range', () => {
+  it('totals the referred orders and the doctor share for the chosen period only', async () => {
+    const d = await api().post('/api/v1/doctors').set(as(ADMIN)).send({ name: 'Dr Monthly Pay', commission: { type: 'percent', value: 10 } }).expect(201);
+    const p = await api().post('/api/v1/patients').set(as(R)).send({ name: 'Pay Check Patient', gender: 'female', ageYears: 30, mobile: '03004445566', confirmNotDuplicate: true }).expect(201);
+    const o1 = await api().post('/api/v1/orders').set(as(R)).send({ patientId: p.body.data.id, testIds: ['test-fbs'], priority: 'routine', doctorId: d.body.data.id }).expect(201);
+    const o2 = await api().post('/api/v1/orders').set(as(R)).send({ patientId: p.body.data.id, testIds: ['test-fbs', 'test-cbc'], priority: 'routine', doctorId: d.body.data.id }).expect(201);
+    expect(o1.body.data.doctorId).toBe(d.body.data.id);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+    const month = today.slice(0, 7);
+    const res = await api().get(`/api/v1/doctors/${d.body.data.id}/payments`).query({ from: `${month}-01`, to: today }).set(as(ADMIN)).expect(200);
+    const billed = o1.body.data.billing.total + o2.body.data.billing.total;
+    expect(res.body.data.totals).toMatchObject({ orders: 2, billed, commission: Math.round(o1.body.data.billing.total * 0.1) + Math.round(o2.body.data.billing.total * 0.1) });
+    expect(res.body.data.months).toEqual([expect.objectContaining({ month, orders: 2 })]);
+    expect(res.body.data.orders.map((o: { orderNumber: string }) => o.orderNumber).sort()).toEqual([o1.body.data.orderNumber, o2.body.data.orderNumber].sort());
+    // A period without referrals shows nothing; a reversed or too long period is refused.
+    const empty = await api().get(`/api/v1/doctors/${d.body.data.id}/payments`).query({ from: '2020-01-01', to: '2020-01-31' }).set(as(ADMIN)).expect(200);
+    expect(empty.body.data.totals).toMatchObject({ orders: 0, billed: 0, commission: 0 });
+    expect((await api().get(`/api/v1/doctors/${d.body.data.id}/payments`).query({ from: '2026-02-01', to: '2026-01-01' }).set(as(ADMIN))).status).toBe(400);
+    expect((await api().get(`/api/v1/doctors/${d.body.data.id}/payments`).query({ from: '2020-01-01', to: '2022-01-01' }).set(as(ADMIN))).status).toBe(400);
+    // Money figures need billing permission as well.
+    expect((await api().get(`/api/v1/doctors/${d.body.data.id}/payments`).query({ from: '2020-01-01', to: '2020-01-31' }).set(as(INV))).status).toBe(403);
+  });
+});
