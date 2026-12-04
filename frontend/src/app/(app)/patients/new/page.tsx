@@ -60,7 +60,7 @@ export default function NewPatientPage() {
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
                   <div className="min-w-0">
                     <p className="font-medium">{c.name}</p>
-                    <p className="text-xs text-muted-foreground">{c.mrNumber} · {c.mobile}</p>
+                    <p className="text-xs text-muted-foreground">{c.mrNumber}{c.mobile ? ` · ${c.mobile}` : ''}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge tone={c.reason === 'same_cnic' ? 'danger' : 'warning'}>{c.reason === 'same_cnic' ? 'Same CNIC' : 'Same mobile & name'}</Badge>

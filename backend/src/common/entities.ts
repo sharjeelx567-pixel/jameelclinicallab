@@ -57,7 +57,7 @@ export interface PatientDoc extends Timestamps {
   dateOfBirth?: string;
   ageYears?: number;
   gender: Gender;
-  mobile: string;
+  mobile?: string;
   alternateMobile?: string;
   cnic?: string;
   email?: string;

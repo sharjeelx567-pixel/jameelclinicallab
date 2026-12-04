@@ -10,7 +10,7 @@ import { CreatePatientDto, PatientQuery, PatientsService, UpdatePatientDto } fro
 import { Idempotent } from '../../interceptors/idempotency.interceptor';
 
 const ArchiveDto = z.object({ archived: z.boolean(), reason: requiredText(300) });
-const DuplicateCheckDto = z.object({ name: requiredText(100), mobile: pkMobile, cnic: cnic.optional() });
+const DuplicateCheckDto = z.object({ name: requiredText(100), mobile: pkMobile.optional(), cnic: cnic.optional() });
 
 @ApiTags('Patients')
 @ApiBearerAuth()

@@ -36,10 +36,11 @@ describe('CSV export', () => {
 describe('patient form validation', () => {
   const base = { name: 'Test Patient', gender: 'female' as const, mobile: '0300-1234567' };
 
-  it('requires age or date of birth', () => {
-    const r = patientSchema.safeParse(base);
-    expect(r.success).toBe(false);
-    expect(r.error?.issues.some((i) => i.path.includes('ageYears'))).toBe(true);
+  it('accepts a patient without age, date of birth or mobile', () => {
+    const r = patientSchema.parse({ name: 'Test Patient', gender: 'female', mobile: '', ageYears: '' });
+    const input = toPatientInput(r);
+    expect(input.mobile).toBeUndefined();
+    expect(input.ageYears).toBeUndefined();
   });
 
   it('rejects invalid mobile and CNIC formats with helpful messages', () => {

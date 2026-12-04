@@ -215,11 +215,11 @@ export default function RegisterAndBillPage() {
                   <Field label="Relation" htmlFor="r-rel" className="lg:col-span-2">
                     <Select id="r-rel" {...register('guardianRelation')}><option value="">—</option><option value="father">Father</option><option value="husband">Husband</option><option value="other">Other</option></Select>
                   </Field>
-                  <Field label="Age (years)" htmlFor="r-age" required error={errors.ageYears?.message} className="lg:col-span-2"><Input id="r-age" type="number" inputMode="numeric" min={0} max={130} {...register('ageYears')} /></Field>
+                  <Field label="Age (years)" htmlFor="r-age" error={errors.ageYears?.message} className="lg:col-span-2"><Input id="r-age" type="number" inputMode="numeric" min={0} max={130} {...register('ageYears')} /></Field>
                   <Field label="Gender" htmlFor="r-gender" required error={errors.gender?.message} className="lg:col-span-2">
                     <Select id="r-gender" {...register('gender')} defaultValue=""><option value="" disabled>Select</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></Select>
                   </Field>
-                  <Field label="Mobile" htmlFor="r-mobile" required error={errors.mobile?.message} className="lg:col-span-3"><Input id="r-mobile" inputMode="tel" placeholder="0300-1234567" {...register('mobile')} /></Field>
+                  <Field label="Mobile" htmlFor="r-mobile" error={errors.mobile?.message} className="lg:col-span-3"><Input id="r-mobile" inputMode="tel" placeholder="0300-1234567" {...register('mobile')} /></Field>
                   <Field label="CNIC" htmlFor="r-cnic" error={errors.cnic?.message} className="lg:col-span-3"><Input id="r-cnic" placeholder="12345-1234567-1" {...register('cnic')} /></Field>
                   <Field label="Collection centre" htmlFor="r-centre" className="lg:col-span-3">
                     <Select id="r-centre" {...register('collectionCenterId')}><option value="">Main laboratory</option>{reference.data?.collectionCenters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
@@ -392,7 +392,7 @@ export default function RegisterAndBillPage() {
           <DialogBody className="space-y-2">
             {dupes?.candidates.map((c) => (
               <button key={c.id} type="button" disabled={saving} onClick={() => void resolveDuplicate({ existingId: c.id })} className="flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left text-sm hover:bg-muted">
-                <span className="min-w-0"><span className="block font-medium">{c.name}</span><span className="block text-xs text-muted-foreground">{c.mrNumber} · {c.mobile}</span></span>
+                <span className="min-w-0"><span className="block font-medium">{c.name}</span><span className="block text-xs text-muted-foreground">{c.mrNumber}{c.mobile ? ` · ${c.mobile}` : ''}</span></span>
                 <span className="text-xs font-medium text-primary">Use this patient</span>
               </button>
             ))}

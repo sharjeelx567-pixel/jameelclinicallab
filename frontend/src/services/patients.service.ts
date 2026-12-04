@@ -8,7 +8,7 @@ export interface PatientInput {
   dateOfBirth?: string;
   ageYears?: number;
   gender: 'male' | 'female' | 'other';
-  mobile: string;
+  mobile?: string;
   alternateMobile?: string;
   cnic?: string;
   email?: string;

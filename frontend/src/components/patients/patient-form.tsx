@@ -26,7 +26,8 @@ export const patientSchema = z
     // '' must be tried first: z.coerce.number('') is 0, which let an EMPTY age through as "0 Y".
     ageYears: z.union([z.literal(''), z.coerce.number().int().min(0, 'Invalid age').max(130, 'Invalid age')]).optional(),
     gender: z.enum(['male', 'female', 'other'], { message: 'Select gender' }),
-    mobile,
+    // Phone and age are optional.
+    mobile: z.union([mobile, z.literal('')]).optional(),
     alternateMobile: z.union([mobile, z.literal('')]).optional(),
     cnic: optional(z.string().trim().regex(/^\d{5}-?\d{7}-?\d$/, 'CNIC format: 12345-1234567-1')),
     email: optional(z.email('Invalid email')),
@@ -44,7 +45,6 @@ export const patientSchema = z
     category: z.string().optional(),
     notes: z.string().max(1000).optional(),
   })
-  .refine((v) => !!v.dateOfBirth || (v.ageYears !== undefined && v.ageYears !== ''), { message: 'Enter date of birth or age', path: ['ageYears'] })
   .refine((v) => !v.dateOfBirth || new Date(v.dateOfBirth) <= new Date(), { message: 'Date of birth cannot be in the future', path: ['dateOfBirth'] });
 
 export type PatientFormValues = z.input<typeof patientSchema>;
@@ -59,7 +59,7 @@ export function toPatientInput(v: z.output<typeof patientSchema>): PatientInput 
     dateOfBirth: blank(v.dateOfBirth),
     ageYears: v.dateOfBirth || v.ageYears === '' || v.ageYears === undefined ? undefined : Number(v.ageYears),
     gender: v.gender,
-    mobile: v.mobile,
+    mobile: blank(v.mobile),
     alternateMobile: blank(v.alternateMobile),
     cnic: blank(v.cnic),
     email: blank(v.email),
@@ -82,7 +82,7 @@ export function fromPatient(p: Patient): PatientFormValues {
     dateOfBirth: p.dateOfBirth ?? '',
     ageYears: p.dateOfBirth ? '' : (p.ageYears ?? ''),
     gender: p.gender,
-    mobile: p.mobile,
+    mobile: p.mobile ?? '',
     alternateMobile: p.alternateMobile ?? '',
     cnic: p.cnic ?? '',
     email: p.email ?? '',
@@ -173,7 +173,7 @@ export function PatientForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
           <Field label="Date of birth" htmlFor="dateOfBirth" error={e.dateOfBirth?.message} hint="Or enter age">
             <Input id="dateOfBirth" type="date" max={new Date().toISOString().slice(0, 10)} {...register('dateOfBirth')} />
           </Field>
-          <Field label="Age (years)" htmlFor="ageYears" required={!dob} error={e.ageYears?.message}>
+          <Field label="Age (years)" htmlFor="ageYears" error={e.ageYears?.message}>
             <Input id="ageYears" type="number" inputMode="numeric" min={0} max={130} disabled={!!dob} {...register('ageYears')} />
           </Field>
           <Field label="CNIC" htmlFor="cnic" error={e.cnic?.message}>
@@ -191,7 +191,7 @@ export function PatientForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
       <Card>
         <CardHeader><CardTitle>Contact & address</CardTitle></CardHeader>
         <CardContent className={grid}>
-          <Field label="Mobile number" htmlFor="mobile" required error={e.mobile?.message}>
+          <Field label="Mobile number" htmlFor="mobile" error={e.mobile?.message}>
             <Input id="mobile" type="tel" inputMode="tel" placeholder="0300-1234567" {...register('mobile')} />
           </Field>
           <Field label="Alternate mobile" htmlFor="alternateMobile" error={e.alternateMobile?.message}>

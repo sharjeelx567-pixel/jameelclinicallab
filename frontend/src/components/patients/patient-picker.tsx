@@ -21,7 +21,7 @@ export function PatientPicker({ value, onChange }: { value: Patient | null; onCh
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-primary-soft/40 p-3">
         <div className="min-w-0">
           <p className="font-medium">{value.name}</p>
-          <p className="text-xs text-muted-foreground">{value.mrNumber} · {value.ageYears ?? '—'}Y {titleCase(value.gender)} · {value.mobile}</p>
+          <p className="text-xs text-muted-foreground">{value.mrNumber} · {value.ageYears ?? '—'}Y {titleCase(value.gender)}{value.mobile ? ` · ${value.mobile}` : ''}</p>
         </div>
         <Button variant="ghost" size="sm" onClick={() => onChange(null)}><X /> Change</Button>
       </div>
@@ -46,7 +46,7 @@ export function PatientPicker({ value, onChange }: { value: Patient | null; onCh
               <button type="button" onClick={() => onChange(p)} className="flex w-full items-center justify-between gap-2 p-3 text-left text-sm hover:bg-muted">
                 <span className="min-w-0">
                   <span className="block break-words font-medium">{p.name}</span>
-                  <span className="block text-xs text-muted-foreground">{p.mrNumber} · {p.mobile}</span>
+                  <span className="block text-xs text-muted-foreground">{p.mrNumber}{p.mobile ? ` · ${p.mobile}` : ''}</span>
                 </span>
                 <span className="text-xs text-muted-foreground">{p.ageYears ?? '—'}Y {p.gender[0].toUpperCase()}</span>
               </button>

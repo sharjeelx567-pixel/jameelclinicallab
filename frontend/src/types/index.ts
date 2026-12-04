@@ -54,7 +54,7 @@ export interface Patient {
   dateOfBirth?: string;
   ageYears?: number;
   gender: Gender;
-  mobile: string;
+  mobile?: string;
   alternateMobile?: string;
   cnic?: string;
   email?: string;
@@ -77,7 +77,7 @@ export interface DuplicateCandidate {
   id: string;
   mrNumber: string;
   name: string;
-  mobile: string;
+  mobile?: string;
   reason: 'same_cnic' | 'same_mobile_and_name';
 }
 

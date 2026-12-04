@@ -266,7 +266,7 @@ tbody > tr:nth-child(n + 16) { animation-delay: 450ms; }
     margin: 0 !important;
   }
   body {
-    padding: 12mm 12mm 16mm !important;
+    padding: 12mm 12mm 24mm !important;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
@@ -327,13 +327,13 @@ tbody > tr:nth-child(n + 16) { animation-delay: 450ms; }
      body's bottom padding (repeated per page by box-decoration-break: clone) keeps results above it.
      --report-footer-h is the footer's measured height (set by ReportDocument). */
   body:has(.report-footer) {
-    padding-bottom: calc(var(--report-footer-h, 46mm) + 14mm) !important;
+    padding-bottom: calc(var(--report-footer-h, 46mm) + 24mm) !important;
   }
   .report-footer {
     position: fixed;
     left: 12mm;
     right: 12mm;
-    bottom: 9mm;
+    bottom: 18mm;
     margin: 0 !important;
     background: #fff;
   }

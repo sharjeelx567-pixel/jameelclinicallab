@@ -31,7 +31,8 @@ const PatientFields = z.object({
   dateOfBirth: isoDate.optional(),
   ageYears: z.number().int().min(0).max(130).optional(),
   gender: z.enum(['male', 'female', 'other']),
-  mobile: pkMobile,
+  // Phone and age are optional (the lab registers walk-ins without them).
+  mobile: pkMobile.optional(),
   alternateMobile: pkMobile.optional(),
   cnic: cnic.optional(),
   email: z.email().max(120).optional(),
@@ -54,13 +55,10 @@ const PatientFields = z.object({
   notes: optionalText(1000),
 });
 
-const requireAge = <T extends { dateOfBirth?: string; ageYears?: number }>(v: T) =>
-  v.dateOfBirth !== undefined || v.ageYears !== undefined;
-
 export const CreatePatientDto = PatientFields.extend({
   /** Set after staff reviewed suspected duplicates and confirmed this is a different person. */
   confirmNotDuplicate: z.boolean().default(false),
-}).refine(requireAge, { message: 'Enter date of birth or age', path: ['ageYears'] });
+});
 
 export const UpdatePatientDto = patchOf(PatientFields);
 
@@ -76,7 +74,7 @@ export interface DuplicateCandidate {
   id: string;
   mrNumber: string;
   name: string;
-  mobile: string;
+  mobile?: string;
   reason: 'same_cnic' | 'same_mobile_and_name';
 }
 
@@ -94,11 +92,15 @@ export class PatientsService {
     return p;
   }
 
-  async findDuplicates(input: { name: string; mobile: string; cnic?: string }, excludeId?: string): Promise<DuplicateCandidate[]> {
+  async findDuplicates(input: { name: string; mobile?: string; cnic?: string }, excludeId?: string): Promise<DuplicateCandidate[]> {
     const found = new Map<string, DuplicateCandidate>();
     if (input.cnic) {
       const byCnic = await this.store.query<PatientDoc>(C.patients, { where: [{ field: 'cnic', op: '==', value: input.cnic }], limit: 10 });
       byCnic.items.forEach((p) => found.set(p.id, { id: p.id, mrNumber: p.mrNumber, name: p.name, mobile: p.mobile, reason: 'same_cnic' }));
+    }
+    if (!input.mobile) {
+      found.delete(excludeId ?? '');
+      return [...found.values()];
     }
     const byMobile = await this.store.query<PatientDoc>(C.patients, { where: [{ field: 'mobile', op: '==', value: input.mobile }], limit: 20 });
     const nameWords = new Set(input.name.toLowerCase().split(/\s+/).filter((w) => w.length > 1));

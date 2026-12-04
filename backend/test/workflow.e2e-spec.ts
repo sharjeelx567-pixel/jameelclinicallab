@@ -114,6 +114,13 @@ describe('complete laboratory workflow', () => {
     patientId = res.body.data.id;
   });
 
+  it('registers a patient without phone or age (both optional)', async () => {
+    const res = await api().post('/api/v1/patients').set(as(R)).send({ name: 'Test Patient Walkin', gender: 'male' });
+    expect(res.status).toBe(201);
+    expect(res.body.data.mobile).toBeUndefined();
+    expect(res.body.data.ageYears).toBeUndefined();
+  });
+
   it('validates input with field-level errors', async () => {
     const res = await api().post('/api/v1/patients').set(as(R)).send({ name: '', gender: 'x', mobile: '12' });
     expect(res.status).toBe(400);
