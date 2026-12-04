@@ -20,7 +20,7 @@ import { ORDER_STATUS, PRIORITY, REPORT_STATUS, RESULT_STATUS, SAMPLE_STATUS } f
 import { useAuth } from '@/features/auth/auth-provider';
 import { useApi } from '@/hooks/use-api';
 import { errorMessage } from '@/lib/api-client';
-import { formatDateTime, formatMoney, titleCase } from '@/lib/utils';
+import { formatAge, formatDateTime, formatMoney, titleCase } from '@/lib/utils';
 import { settingsService } from '@/services/admin.service';
 import { ordersService, reportsService, samplesService } from '@/services/lab.service';
 
@@ -70,7 +70,7 @@ export default function OrderDetailPage() {
           description={
             <span>
               <Link href={`/patients/${o.patientId}`} className="font-medium text-foreground hover:text-primary">{o.patientName}</Link> · {o.patientMrNumber}
-              {patient && ` · ${patient.ageYears ?? '—'}Y ${titleCase(patient.gender)}`} · {formatDateTime(o.createdAt)}
+              {patient && ` · ${formatAge(patient)} ${titleCase(patient.gender)}`} · {formatDateTime(o.createdAt)}
             </span>
           }
           actions={

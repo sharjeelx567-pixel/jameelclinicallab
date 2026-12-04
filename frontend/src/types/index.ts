@@ -53,6 +53,8 @@ export interface Patient {
   guardianRelation?: 'father' | 'husband' | 'other';
   dateOfBirth?: string;
   ageYears?: number;
+  ageMonths?: number;
+  ageDays?: number;
   gender: Gender;
   mobile?: string;
   alternateMobile?: string;
@@ -289,7 +291,7 @@ export interface ResultWorkspace {
     hasDraftRanges: boolean;
   }>;
   order: { id: string; orderNumber: string; priority: Priority; clinicalNotes?: string; doctorName?: string; createdAt: string };
-  patient: { id: string; mrNumber: string; name: string; gender: Gender; ageYears?: number };
+  patient: { id: string; mrNumber: string; name: string; gender: Gender; ageYears?: number; ageMonths?: number; ageDays?: number; dateOfBirth?: string };
   sample: { id: string; sampleNumber: string; status: SampleStatus; sampleType: string; collectedAt?: string; condition?: string } | null;
   versions: Array<{ version: number; approvedBy: Actor; approvedAt: string; supersededAt?: string; amendmentReason?: string; values: ResultValue[] }>;
   previousResults: Array<{ id: string; orderNumber: string; approvedAt?: string; values: Array<{ parameterId: string; value: string; unit?: string; flag: ResultFlag }> }>;

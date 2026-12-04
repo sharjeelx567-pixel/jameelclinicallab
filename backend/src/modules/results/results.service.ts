@@ -13,7 +13,7 @@ import type {
 import { forbidden, notFound, unprocessable } from '../../common/errors';
 import { AuditActor, AuthUser, toActor } from '../../common/types';
 import { C, DataStore, TransactionContext, WhereClause } from '../../database/data-store';
-import { optionalText, paginationQuery, requiredText } from '../../utils';
+import { ageForRanges, optionalText, paginationQuery, requiredText } from '../../utils';
 import { AuditService } from '../audit-logs/audit.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { OrdersService } from '../orders/orders.service';
@@ -102,7 +102,7 @@ export class ResultsService {
     const sections = parameterSections(test.parameters);
     const parameters = orderedParameters(test.parameters)
       .map((p) => {
-        const range = selectRange(p, patient.gender, patient.ageYears);
+        const range = selectRange(p, patient.gender, ageForRanges(patient));
         return {
           id: p.id,
           name: p.name,
@@ -122,7 +122,7 @@ export class ResultsService {
       test: { id: test.id, name: test.name, code: test.code, sampleType: test.sampleType, processingInstructions: test.processingInstructions },
       parameters,
       order: { id: order.id, orderNumber: order.orderNumber, priority: order.priority, clinicalNotes: order.clinicalNotes, doctorName: order.doctorName, createdAt: order.createdAt },
-      patient: { id: patient.id, mrNumber: patient.mrNumber, name: patient.name, gender: patient.gender, ageYears: patient.ageYears },
+      patient: { id: patient.id, mrNumber: patient.mrNumber, name: patient.name, gender: patient.gender, ageYears: patient.ageYears, ageMonths: patient.ageMonths, ageDays: patient.ageDays, dateOfBirth: patient.dateOfBirth },
       sample: sample && { id: sample.id, sampleNumber: sample.sampleNumber, status: sample.status, sampleType: sample.sampleType, collectedAt: sample.collectedAt, condition: sample.condition },
       versions: versions.items.map((v) => ({ version: v.version, approvedBy: v.approvedBy, approvedAt: v.approvedAt, supersededAt: v.supersededAt, amendmentReason: v.amendmentReason, values: v.snapshot.values })),
       previousResults: previous.items
@@ -163,7 +163,7 @@ export class ResultsService {
         continue;
       }
       const value = p.inputType === 'numeric' && p.decimals !== undefined ? Number(raw).toFixed(p.decimals) : raw;
-      const range = selectRange(p, patient.gender, patient.ageYears);
+      const range = selectRange(p, patient.gender, ageForRanges(patient));
       const { flag, numericValue } = flagValue(p, value, range);
       const prev = existing.find((e) => e.parameterId === p.id);
       // A manually edited analyzer value becomes a manual value; an untouched one keeps its provenance.

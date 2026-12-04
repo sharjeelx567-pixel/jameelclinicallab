@@ -3,7 +3,7 @@
 import { Barcode } from '@/components/shared/codes';
 import { LabLogoMark } from '@/components/shared/lab-logo';
 import { BRAND } from '@/constants';
-import { formatDateTime, formatMoney, titleCase } from '@/lib/utils';
+import { formatAge, formatDateTime, formatMoney, titleCase } from '@/lib/utils';
 import type { Order, Payment, Sample } from '@/types';
 
 /**
@@ -30,7 +30,7 @@ export function SampleLabels({ samples, order, widthMm = 50, heightMm = 25 }: { 
   );
 }
 
-export function OrderReceipt({ order, payments, patient }: { order: Order; payments: Payment[]; patient: { mobile?: string; ageYears?: number; gender?: string } | null }) {
+export function OrderReceipt({ order, payments, patient }: { order: Order; payments: Payment[]; patient: { mobile?: string; ageYears?: number; ageMonths?: number; ageDays?: number; dateOfBirth?: string; gender?: string } | null }) {
   return (
     <div className="print-doc mx-auto max-w-[180mm] text-[10pt] text-slate-900">
       <div className="flex items-start justify-between border-b border-slate-300 pb-3">
@@ -49,7 +49,7 @@ export function OrderReceipt({ order, payments, patient }: { order: Order; payme
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 text-[9.5pt]">
         <p><span className="text-slate-500">Patient:</span> <strong>{order.patientName}</strong></p>
         <p><span className="text-slate-500">MR No.:</span> {order.patientMrNumber}</p>
-        <p><span className="text-slate-500">Age / Sex:</span> {patient?.ageYears ?? '—'} Y / {titleCase(patient?.gender ?? '')}</p>
+        <p><span className="text-slate-500">Age / Sex:</span> {formatAge(patient)} / {titleCase(patient?.gender ?? '')}</p>
         <p><span className="text-slate-500">Mobile:</span> {patient?.mobile}</p>
         <p><span className="text-slate-500">Referred by:</span> {order.doctorName ?? 'Self'}</p>
         <p><span className="text-slate-500">Date:</span> {formatDateTime(order.createdAt)}</p>

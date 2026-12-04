@@ -177,6 +177,45 @@ export function ageInYears(dob: string, at = new Date()): number {
   return Math.max(0, age);
 }
 
+/** Age as years + months + days: from the date of birth when known, otherwise as entered. undefined = age not recorded. */
+export function ageParts(
+  p: { dateOfBirth?: string; ageYears?: number; ageMonths?: number; ageDays?: number },
+  at = new Date(),
+): { years: number; months: number; days: number } | undefined {
+  if (p.dateOfBirth) {
+    const b = new Date(`${p.dateOfBirth}T00:00:00Z`);
+    let years = at.getUTCFullYear() - b.getUTCFullYear();
+    let months = at.getUTCMonth() - b.getUTCMonth();
+    let days = at.getUTCDate() - b.getUTCDate();
+    if (days < 0) {
+      months--;
+      days += new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 0)).getUTCDate(); // days in the previous month
+    }
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    if (years < 0) return { years: 0, months: 0, days: 0 };
+    return { years, months, days };
+  }
+  if (p.ageYears === undefined && p.ageMonths === undefined && p.ageDays === undefined) return undefined;
+  return { years: p.ageYears ?? 0, months: p.ageMonths ?? 0, days: p.ageDays ?? 0 };
+}
+
+/** "25 Y", "2 Y 3 M", "5 M 10 D", "12 D"; an age entered as 0 with no months/days: "< 1 Y". */
+export function ageLabel(p: Parameters<typeof ageParts>[0], at = new Date()): string | undefined {
+  const a = ageParts(p, at);
+  if (!a) return undefined;
+  const parts = [a.years && `${a.years} Y`, a.months && `${a.months} M`, a.days && `${a.days} D`].filter(Boolean);
+  if (parts.length) return parts.join(' ');
+  return p.dateOfBirth ? '0 D' : '< 1 Y';
+}
+
+/** Age in completed years for choosing age-specific normal ranges (bands are whole years: 2 Y 6 M → 2). */
+export function ageForRanges(p: Parameters<typeof ageParts>[0], at = new Date()): number | undefined {
+  return ageParts(p, at)?.years;
+}
+
 /** Runs fn over items with at most `limit` calls in flight (keeps bulk Firestore writes fast but bounded). */
 export async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<unknown>): Promise<void> {
   let next = 0;

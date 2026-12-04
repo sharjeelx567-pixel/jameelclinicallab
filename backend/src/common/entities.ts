@@ -56,6 +56,9 @@ export interface PatientDoc extends Timestamps {
   guardianRelation?: 'father' | 'husband' | 'other';
   dateOfBirth?: string;
   ageYears?: number;
+  /** Extra months / days of the age (babies, or e.g. 2 Y 3 M); used when there is no date of birth. */
+  ageMonths?: number;
+  ageDays?: number;
   gender: Gender;
   mobile?: string;
   alternateMobile?: string;

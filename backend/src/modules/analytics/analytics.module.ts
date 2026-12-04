@@ -67,7 +67,7 @@ export class AnalyticsService {
         today: await this.store.count(C.patients, [{ field: 'createdAt', op: '>=', value: todayStart }]),
       };
       const recent = await this.store.query<PatientDoc>(C.patients, { orderBy: { field: 'createdAt', direction: 'desc' }, limit: 6 });
-      out.recentPatients = recent.items.map((p) => ({ id: p.id, mrNumber: p.mrNumber, name: p.name, gender: p.gender, ageYears: p.ageYears, createdAt: p.createdAt }));
+      out.recentPatients = recent.items.map((p) => ({ id: p.id, mrNumber: p.mrNumber, name: p.name, gender: p.gender, ageYears: p.ageYears, ageMonths: p.ageMonths, ageDays: p.ageDays, dateOfBirth: p.dateOfBirth, createdAt: p.createdAt }));
       // One COUNT per day (aggregation) instead of reading every patient of the week.
       const start = labDayStart(this.tz).getTime();
       const keys = this.dayKeys(7);

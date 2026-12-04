@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Barcode, QrCode } from '@/components/shared/codes';
 import { LabLogoMark } from '@/components/shared/lab-logo';
 import { amountInWords } from '@/lib/amount-words';
-import { formatDateTime, titleCase } from '@/lib/utils';
+import { formatAge, formatDateTime, titleCase } from '@/lib/utils';
 import type { billingService } from '@/services/admin.service';
 
 export type InvoiceData = Awaited<ReturnType<typeof billingService.invoice>>;
@@ -70,7 +70,7 @@ export function PatientBill({ inv }: { inv: InvoiceData }) {
         <dl className="grid grid-cols-[30mm_1fr] content-start gap-x-2 gap-y-1 border-r border-slate-800 px-3 py-2.5">
           <Field k="Patient Name" v={p?.name} />
           <Field k="Father/Husband" v={p?.guardianName ? `${p.guardianName}${relation}` : undefined} />
-          <Field k="Age / Gender" v={p ? `${p.ageYears ?? '—'} Years / ${titleCase(p.gender)}` : undefined} />
+          <Field k="Age / Gender" v={p ? `${formatAge(p)} / ${titleCase(p.gender)}` : undefined} />
           <Field k="Phone" v={p?.mobile} />
         </dl>
         <dl className="grid grid-cols-[30mm_1fr] content-start gap-x-2 gap-y-1 px-3 py-2.5">

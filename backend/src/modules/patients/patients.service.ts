@@ -30,6 +30,8 @@ const PatientFields = z.object({
   guardianRelation: z.enum(['father', 'husband', 'other']).optional(),
   dateOfBirth: isoDate.optional(),
   ageYears: z.number().int().min(0).max(130).optional(),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  ageDays: z.number().int().min(0).max(31).optional(),
   gender: z.enum(['male', 'female', 'other']),
   // Phone and age are optional (the lab registers walk-ins without them).
   mobile: pkMobile.optional(),
@@ -161,7 +163,12 @@ export class PatientsService {
       const before = await tx.get<PatientDoc>(C.patients, id);
       if (!before) throw notFound('Patient');
       const merged: PatientDoc = { ...before, ...dto, address: { ...before.address, ...dto.address }, updatedAt: this.store.now() };
-      if (dto.dateOfBirth) merged.ageYears = ageInYears(dto.dateOfBirth);
+      if (dto.dateOfBirth) {
+        // The age now comes from the date of birth.
+        merged.ageYears = ageInYears(dto.dateOfBirth);
+        delete merged.ageMonths;
+        delete merged.ageDays;
+      }
       merged.searchTokens = this.tokens(merged);
       tx.set(C.patients, id, merged);
       const changes = diff(before, merged);

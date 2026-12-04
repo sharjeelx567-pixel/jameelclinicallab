@@ -13,7 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input, Select } from '@/components/ui/form-controls';
 import { useAuth } from '@/features/auth/auth-provider';
 import { useApi, useDebounced } from '@/hooks/use-api';
-import { formatDate, titleCase } from '@/lib/utils';
+import { formatAge, formatDate, titleCase } from '@/lib/utils';
 import { patientsService } from '@/services/patients.service';
 import type { Patient } from '@/types';
 
@@ -29,7 +29,7 @@ const columns: ColumnDef<Patient, unknown>[] = [
       </div>
     ),
   },
-  { id: 'ageGender', header: 'Age / Sex', accessorFn: (p) => p.ageYears, cell: ({ row }) => `${row.original.ageYears ?? '—'} Y · ${titleCase(row.original.gender)}` },
+  { id: 'ageGender', header: 'Age / Sex', accessorFn: (p) => p.ageYears, cell: ({ row }) => `${formatAge(row.original)} · ${titleCase(row.original.gender)}` },
   { accessorKey: 'mobile', header: 'Mobile', cell: ({ getValue }) => <span className="tabular">{String(getValue())}</span> },
   { accessorKey: 'cnic', header: 'CNIC', cell: ({ getValue }) => <span className="tabular text-muted-foreground">{(getValue() as string) ?? '—'}</span> },
   { accessorKey: 'createdAt', header: 'Registered', cell: ({ getValue }) => formatDate(getValue() as string) },
@@ -100,7 +100,7 @@ function PatientsList() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">{p.mrNumber} · {p.ageYears ?? '—'}Y {titleCase(p.gender)}</p>
+                  <p className="text-xs text-muted-foreground">{p.mrNumber} · {formatAge(p)} {titleCase(p.gender)}</p>
                   <p className="mt-1 text-xs text-muted-foreground">{p.mobile}</p>
                 </div>
                 <PrintBillButton patientId={p.id} label="Bill" />

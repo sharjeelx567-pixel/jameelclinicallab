@@ -39,8 +39,8 @@ export async function renderReportPdf(
 ): Promise<Buffer> {
   const s = { ...report.snapshot, lab: { ...report.snapshot.lab, phone: report.snapshot.lab.phone || current.phone || '', address: report.snapshot.lab.address || current.address || '' } };
   const qr = await QRCode.toBuffer(`${verifyUrl}/${report.verificationCode}`, { margin: 0, width: 140 });
-  // Footer height plus a lift (~9 mm) so printers that can't print near the paper edge don't cut it.
-  const FOOTER_H = 112 + 26;
+  // Footer height plus a lift (~6 mm) so printers that can't print near the paper edge don't cut it.
+  const FOOTER_H = 112 + 17;
   const doc = new PDFDocument({ size: 'A4', margins: { top: 30, bottom: FOOTER_H + 16, left: 36, right: 36 }, bufferPages: true, info: { Title: `Report ${report.reportNumber}`, Author: s.lab.name } });
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));

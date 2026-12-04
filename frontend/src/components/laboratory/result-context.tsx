@@ -5,7 +5,7 @@ import { DetailList } from '@/components/shared/states';
 import { FlagBadge, StatusBadge } from '@/components/shared/status';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PRIORITY, SAMPLE_STATUS } from '@/constants';
-import { formatDate, formatDateTime, titleCase } from '@/lib/utils';
+import { formatAge, formatDate, formatDateTime, titleCase } from '@/lib/utils';
 import type { ResultWorkspace } from '@/types';
 
 /** Patient / order / sample panel + previous results + version history, shared by entry & verification. */
@@ -19,7 +19,7 @@ export function ResultContext({ ws }: { ws: ResultWorkspace }) {
             className="sm:grid-cols-2 xl:grid-cols-1"
             items={[
               ['Patient', `${ws.patient.name} · ${ws.patient.mrNumber}`],
-              ['Age / gender', `${ws.patient.ageYears ?? '—'} Y / ${titleCase(ws.patient.gender)}`],
+              ['Age / gender', `${formatAge(ws.patient)} / ${titleCase(ws.patient.gender)}`],
               ['Order', ws.order.orderNumber],
               ['Priority', <StatusBadge key="p" map={PRIORITY} value={ws.order.priority} />],
               ['Referring doctor', ws.order.doctorName ?? 'Self'],

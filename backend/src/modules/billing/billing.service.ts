@@ -194,7 +194,7 @@ export class BillingService {
       lab: { name: settings.name, tagline: settings.tagline, address: settings.address, phone: settings.phone, email: settings.email, currency: settings.billing.currency },
       order: { id: order.id, orderNumber: order.orderNumber, accessCode: order.accessCode, createdAt: order.createdAt, status: order.status, doctorName: order.doctorName, createdByName: order.createdBy?.name },
       patient: patient && {
-        name: patient.name, mrNumber: patient.mrNumber, mobile: patient.mobile, ageYears: patient.ageYears, gender: patient.gender,
+        name: patient.name, mrNumber: patient.mrNumber, mobile: patient.mobile, ageYears: patient.ageYears, ageMonths: patient.ageMonths, ageDays: patient.ageDays, dateOfBirth: patient.dateOfBirth, gender: patient.gender,
         guardianName: patient.guardianName, guardianRelation: patient.guardianRelation, centre: centre ?? branch,
       },
       lines: order.items.map((i) => {

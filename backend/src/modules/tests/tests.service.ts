@@ -4,7 +4,7 @@ import type { CatalogIndexDoc, PatientDoc, ReferenceRange, ResultDoc, TestCatego
 import { badRequest, conflict, notFound } from '../../common/errors';
 import { AuthUser, toActor } from '../../common/types';
 import { C, DataStore } from '../../database/data-store';
-import { buildSearchTokens, diff, docId, mapLimit, money, normalizeSearch, optionalText, requiredText } from '../../utils';
+import { ageForRanges, buildSearchTokens, diff, docId, mapLimit, money, normalizeSearch, optionalText, requiredText } from '../../utils';
 import { AuditService } from '../audit-logs/audit.service';
 import { flagValue, isCritical, selectRange } from './reference-range';
 import { containerFor, DEPARTMENTS, departmentFor, parametersFor, type RangeImportRowInput, type RateRowInput, turnaroundHours } from './rate-list';
@@ -571,7 +571,7 @@ export class TestsService {
       const values = r.values.map((v) => {
         const p = test.parameters.find((x) => x.id === v.parameterId);
         if (!p) return v;
-        const range = selectRange(p, patient.gender, patient.ageYears);
+        const range = selectRange(p, patient.gender, ageForRanges(patient));
         const { flag, numericValue } = flagValue(p, v.value, range);
         return { ...v, flag, ...(numericValue !== undefined ? { numericValue } : {}), ...(p.unit ? { unit: p.unit } : {}), referenceRange: range ? { low: range.low, high: range.high, text: range.text, rangeId: range.id } : undefined };
       });

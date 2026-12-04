@@ -6,7 +6,7 @@ import { conflict, forbidden, notFound, unprocessable } from '../../common/error
 import { AuditActor, AuthUser, toActor } from '../../common/types';
 import { getEnv } from '../../config/env';
 import { C, DataStore, WhereClause } from '../../database/data-store';
-import { pad, reserveSequences, verificationCode, yearCode } from '../../utils';
+import { ageLabel, pad, reserveSequences, verificationCode, yearCode } from '../../utils';
 import { AuditService } from '../audit-logs/audit.service';
 import { transformUrl } from '../media/media-provider';
 import { SettingsService } from '../settings/settings.service';
@@ -16,16 +16,8 @@ import { orderedParameters, parameterSections } from '../tests/sections';
 import { TestsService } from '../tests/tests.service';
 import { renderReportPdf } from './report-pdf';
 
-/** "25 Y"; under one year from the date of birth: "8 M" or "20 D"; an age entered as 0 without a date of birth: "< 1 Y". */
-function ageText(p: Pick<PatientDoc, 'ageYears' | 'dateOfBirth'>, at = new Date()): string | undefined {
-  if (p.ageYears === undefined) return undefined;
-  if (p.ageYears > 0) return `${p.ageYears} Y`;
-  if (!p.dateOfBirth) return '< 1 Y';
-  const birth = new Date(`${p.dateOfBirth}T00:00:00Z`);
-  const months = (at.getUTCFullYear() - birth.getUTCFullYear()) * 12 + at.getUTCMonth() - birth.getUTCMonth() - (at.getUTCDate() < birth.getUTCDate() ? 1 : 0);
-  if (months >= 1) return `${months} M`;
-  return `${Math.max(0, Math.floor((at.getTime() - birth.getTime()) / 86_400_000))} D`;
-}
+/** Report age: "25 Y", "2 Y 3 M", "5 M 10 D" (see ageLabel). */
+const ageText = (p: Pick<PatientDoc, 'ageYears' | 'ageMonths' | 'ageDays' | 'dateOfBirth'>) => ageLabel(p);
 
 let cachedLogo: Buffer | null | undefined;
 /** The bundled logo, already drawn as a full circle (whole logo inside). Read once; works from src (ts-node) and dist, and on Vercel via vercel.json includeFiles. */

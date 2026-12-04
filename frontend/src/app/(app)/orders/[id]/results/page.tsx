@@ -18,7 +18,7 @@ import { useAuth } from '@/features/auth/auth-provider';
 import { useApi } from '@/hooks/use-api';
 import { ApiError, errorMessage } from '@/lib/api-client';
 import { previewFlag } from '@/lib/flags';
-import { cn, formatDateTime, titleCase } from '@/lib/utils';
+import { cn, formatAge, formatDateTime, titleCase } from '@/lib/utils';
 import { ordersService, reportsService, resultsService, samplesService } from '@/services/lab.service';
 import type { ResultWorkspace, SampleStatus } from '@/types';
 
@@ -156,7 +156,7 @@ export default function OrderResultsPage() {
       <Link href={`/orders/${order.id}`} className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> Order {order.orderNumber}</Link>
       <PageHeader
         title={`Results — ${patient?.name ?? order.patientName}`}
-        description={`${order.patientMrNumber} · ${patient?.ageYears ?? '—'}Y ${titleCase(patient?.gender ?? '')} · ${order.orderNumber} · ${formatDateTime(order.createdAt)}${order.doctorName ? ` · Dr ${order.doctorName}` : ''}`}
+        description={`${order.patientMrNumber} · ${formatAge(patient)} ${titleCase(patient?.gender ?? '')} · ${order.orderNumber} · ${formatDateTime(order.createdAt)}${order.doctorName ? ` · Dr ${order.doctorName}` : ''}`}
         actions={latestReport && <Button variant="outline" onClick={() => router.push(`/print/report/${latestReport.id}?auto=1`)}><Printer /> Print last report ({latestReport.reportNumber})</Button>}
       />
 

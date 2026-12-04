@@ -362,7 +362,7 @@ export class OrdersService {
     const { searchTokens: _t, ...o } = order;
     return {
       order: o,
-      patient: patient && { id: patient.id, mrNumber: patient.mrNumber, name: patient.name, gender: patient.gender, ageYears: patient.ageYears, mobile: patient.mobile },
+      patient: patient && { id: patient.id, mrNumber: patient.mrNumber, name: patient.name, gender: patient.gender, ageYears: patient.ageYears, ageMonths: patient.ageMonths, ageDays: patient.ageDays, dateOfBirth: patient.dateOfBirth, mobile: patient.mobile },
       samples: samples.items,
       results: results.items.map((r) => ({ id: r.id, testId: r.testId, testName: r.testName, testCode: r.testCode, status: r.status, version: r.version, hasCritical: r.hasCritical, sampleId: r.sampleId })),
       payments: payments.items,

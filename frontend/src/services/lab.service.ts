@@ -88,7 +88,7 @@ export interface CreateOrderInput {
 
 export interface OrderDetail {
   order: Order;
-  patient: Pick<Patient, 'id' | 'mrNumber' | 'name' | 'gender' | 'ageYears' | 'mobile'> | null;
+  patient: Pick<Patient, 'id' | 'mrNumber' | 'name' | 'gender' | 'ageYears' | 'ageMonths' | 'ageDays' | 'dateOfBirth' | 'mobile'> | null;
   samples: Sample[];
   results: Array<Pick<Result, 'id' | 'testId' | 'testName' | 'testCode' | 'status' | 'version' | 'hasCritical' | 'sampleId'>>;
   payments: Payment[];

@@ -21,7 +21,7 @@ import { BRAND, ORDER_STATUS, REPORT_STATUS } from '@/constants';
 import { useAuth } from '@/features/auth/auth-provider';
 import { useApi } from '@/hooks/use-api';
 import { errorMessage } from '@/lib/api-client';
-import { formatDate, formatDateTime, formatMoney, titleCase } from '@/lib/utils';
+import { formatAge, formatDate, formatDateTime, formatMoney, titleCase } from '@/lib/utils';
 import { patientsService } from '@/services/patients.service';
 
 export default function PatientProfilePage() {
@@ -51,7 +51,7 @@ export default function PatientProfilePage() {
         </div>
         <h2 className="mt-4 text-lg font-semibold">Patient registration</h2>
         <div className="mt-2 flex items-start justify-between gap-6">
-          <DetailList items={[['MR number', p.mrNumber], ['Name', p.name], ['Father / husband', p.guardianName], ['Age / gender', `${p.ageYears ?? '—'} Y / ${titleCase(p.gender)}`], ['Mobile', p.mobile], ['CNIC', p.cnic], ['Address', address], ['Registered', formatDateTime(p.createdAt)]]} />
+          <DetailList items={[['MR number', p.mrNumber], ['Name', p.name], ['Father / husband', p.guardianName], ['Age / gender', `${formatAge(p)} / ${titleCase(p.gender)}`], ['Mobile', p.mobile], ['CNIC', p.cnic], ['Address', address], ['Registered', formatDateTime(p.createdAt)]]} />
           <Barcode value={p.mrNumber} height={44} />
         </div>
       </section>
@@ -63,7 +63,7 @@ export default function PatientProfilePage() {
           description={
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-mono font-medium text-foreground">{p.mrNumber}</span>
-              <span>{p.ageYears ?? '—'} Y · {titleCase(p.gender)}</span>
+              <span>{formatAge(p)} · {titleCase(p.gender)}</span>
               <span>{p.mobile}</span>
               {referringDoctor && <span>Ref: {referringDoctor.name}</span>}
             </span>

@@ -58,7 +58,8 @@ export function ReportDocument({
     const el = footerRef.current;
     if (!el) return;
     const root = document.documentElement;
-    const update = () => root.style.setProperty('--report-footer-h', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    // Printed height: without the on-screen top padding (pt-6), which print removes (print:pt-0).
+    const update = () => root.style.setProperty('--report-footer-h', `${Math.ceil(el.getBoundingClientRect().height - parseFloat(getComputedStyle(el).paddingTop || '0'))}px`);
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);

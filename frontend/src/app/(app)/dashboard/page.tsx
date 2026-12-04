@@ -29,7 +29,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CONNECTION_STATE, INTEGRATION_STATUS, ORDER_STATUS } from '@/constants';
 import { useAuth } from '@/features/auth/auth-provider';
 import { useApi } from '@/hooks/use-api';
-import { formatDateTime, formatMoney, timeAgo } from '@/lib/utils';
+import { formatAge, formatDateTime, formatMoney, timeAgo } from '@/lib/utils';
 import { analyticsService } from '@/services/admin.service';
 
 
@@ -259,7 +259,7 @@ export default function DashboardPage() {
                           <Link href={`/patients/${p.id}`} className="flex items-center justify-between gap-2 py-2.5 text-sm hover:text-primary">
                             <span className="min-w-0">
                               <span className="block break-words font-medium">{p.name}</span>
-                              <span className="block text-xs text-muted-foreground">{p.mrNumber} · {p.ageYears ?? '—'}Y {p.gender[0].toUpperCase()}</span>
+                              <span className="block text-xs text-muted-foreground">{p.mrNumber} · {formatAge(p)} {p.gender[0].toUpperCase()}</span>
                             </span>
                             <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(p.createdAt)}</span>
                           </Link>

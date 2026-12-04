@@ -71,7 +71,7 @@ export default function RegisterAndBillPage() {
   const form = useForm<PatientFormValues, unknown, z.output<typeof patientSchema>>({
     resolver: zodResolver(patientSchema),
     defaultValues: {
-      name: '', guardianRelation: '', guardianName: '', ageYears: '', gender: undefined as never, mobile: '', cnic: '', addressLine: '', collectionCenterId: '',
+      name: '', guardianRelation: '', guardianName: '', ageYears: '', ageMonths: '', ageDays: '', gender: undefined as never, mobile: '', cnic: '', addressLine: '', collectionCenterId: '',
       dateOfBirth: '', alternateMobile: '', email: '', category: '', branchId: '', sampleCollectionLocation: '', province: '', district: '', tehsil: '', unionCouncil: '', notes: '',
     },
   });
@@ -215,7 +215,13 @@ export default function RegisterAndBillPage() {
                   <Field label="Relation" htmlFor="r-rel" className="lg:col-span-2">
                     <Select id="r-rel" {...register('guardianRelation')}><option value="">—</option><option value="father">Father</option><option value="husband">Husband</option><option value="other">Other</option></Select>
                   </Field>
-                  <Field label="Age (years)" htmlFor="r-age" error={errors.ageYears?.message} className="lg:col-span-2"><Input id="r-age" type="number" inputMode="numeric" min={0} max={130} {...register('ageYears')} /></Field>
+                  <Field label="Age (Y / M / D)" htmlFor="r-ageYears" error={errors.ageYears?.message ?? errors.ageMonths?.message ?? errors.ageDays?.message} className="lg:col-span-2">
+                    <div className="grid grid-cols-3 gap-1.5">
+              <div className="relative"><Input id="r-ageYears" type="number" inputMode="numeric" min={0} max={130} placeholder="0" aria-label="Years" className="pr-7" {...register('ageYears')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">Y</span></div>
+              <div className="relative"><Input id="r-ageMonths" type="number" inputMode="numeric" min={0} max={11} placeholder="0" aria-label="Months" className="pr-7" {...register('ageMonths')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">M</span></div>
+              <div className="relative"><Input id="r-ageDays" type="number" inputMode="numeric" min={0} max={31} placeholder="0" aria-label="Days" className="pr-7" {...register('ageDays')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">D</span></div>
+            </div>
+                  </Field>
                   <Field label="Gender" htmlFor="r-gender" required error={errors.gender?.message} className="lg:col-span-2">
                     <Select id="r-gender" {...register('gender')} defaultValue=""><option value="" disabled>Select</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></Select>
                   </Field>

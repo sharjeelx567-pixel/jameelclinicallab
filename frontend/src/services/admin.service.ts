@@ -41,7 +41,7 @@ export const billingService = {
       invoiceNumber: string;
       lab: { name: string; tagline: string; address: string; phone: string; email?: string; currency: string };
       order: { id: string; orderNumber: string; accessCode?: string; createdAt: string; status: string; doctorName?: string; createdByName?: string };
-      patient: { name: string; mrNumber: string; mobile: string; ageYears?: number; gender: string; guardianName?: string; guardianRelation?: string; centre?: string } | null;
+      patient: { name: string; mrNumber: string; mobile?: string; ageYears?: number; ageMonths?: number; ageDays?: number; dateOfBirth?: string; gender: string; guardianName?: string; guardianRelation?: string; centre?: string } | null;
       lines: Array<{ testCode: string; testName: string; amount: number; reportDue?: string }>;
       billing: Billing;
       payments: Payment[];
@@ -148,7 +148,7 @@ export const auditService = {
 export interface DashboardData {
   generatedAt: string;
   patients?: { total: number; today: number };
-  recentPatients?: Array<{ id: string; mrNumber: string; name: string; gender: string; ageYears?: number; createdAt: string }>;
+  recentPatients?: Array<{ id: string; mrNumber: string; name: string; gender: string; ageYears?: number; ageMonths?: number; ageDays?: number; dateOfBirth?: string; createdAt: string }>;
   weeklyRegistrations?: Array<{ date: string; count: number }>;
   orders?: { today: number; completedTotal: number; verificationPending: number };
   recentOrders?: Array<{ id: string; orderNumber: string; patientName: string; status: string; total: number; priority: string; createdAt: string }>;

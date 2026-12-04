@@ -7,6 +7,8 @@ export interface PatientInput {
   guardianRelation?: 'father' | 'husband' | 'other';
   dateOfBirth?: string;
   ageYears?: number;
+  ageMonths?: number;
+  ageDays?: number;
   gender: 'male' | 'female' | 'other';
   mobile?: string;
   alternateMobile?: string;

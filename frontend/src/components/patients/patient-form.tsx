@@ -25,6 +25,8 @@ export const patientSchema = z
     dateOfBirth: optional(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
     // '' must be tried first: z.coerce.number('') is 0, which let an EMPTY age through as "0 Y".
     ageYears: z.union([z.literal(''), z.coerce.number().int().min(0, 'Invalid age').max(130, 'Invalid age')]).optional(),
+    ageMonths: z.union([z.literal(''), z.coerce.number().int().min(0, 'Months: 0 to 11').max(11, 'Months: 0 to 11')]).optional(),
+    ageDays: z.union([z.literal(''), z.coerce.number().int().min(0, 'Days: 0 to 31').max(31, 'Days: 0 to 31')]).optional(),
     gender: z.enum(['male', 'female', 'other'], { message: 'Select gender' }),
     // Phone and age are optional.
     mobile: z.union([mobile, z.literal('')]).optional(),
@@ -50,6 +52,13 @@ export const patientSchema = z
 export type PatientFormValues = z.input<typeof patientSchema>;
 
 const blank = (v?: string) => (v ? v : undefined);
+const filled = (v: unknown) => v !== '' && v !== undefined;
+
+/** Age as years + months + days. Empty parts count as 0 once any part is filled; nothing filled = age not recorded. */
+function ageInput(v: z.output<typeof patientSchema>) {
+  if (v.dateOfBirth || ![v.ageYears, v.ageMonths, v.ageDays].some(filled)) return { ageYears: undefined, ageMonths: undefined, ageDays: undefined };
+  return { ageYears: Number(v.ageYears) || 0, ageMonths: Number(v.ageMonths) || 0, ageDays: Number(v.ageDays) || 0 };
+}
 
 export function toPatientInput(v: z.output<typeof patientSchema>): PatientInput {
   return {
@@ -57,7 +66,7 @@ export function toPatientInput(v: z.output<typeof patientSchema>): PatientInput 
     guardianName: blank(v.guardianName),
     guardianRelation: v.guardianRelation ? v.guardianRelation : undefined,
     dateOfBirth: blank(v.dateOfBirth),
-    ageYears: v.dateOfBirth || v.ageYears === '' || v.ageYears === undefined ? undefined : Number(v.ageYears),
+    ...ageInput(v),
     gender: v.gender,
     mobile: blank(v.mobile),
     alternateMobile: blank(v.alternateMobile),
@@ -81,6 +90,8 @@ export function fromPatient(p: Patient): PatientFormValues {
     guardianRelation: p.guardianRelation ?? '',
     dateOfBirth: p.dateOfBirth ?? '',
     ageYears: p.dateOfBirth ? '' : (p.ageYears ?? ''),
+    ageMonths: p.dateOfBirth || !p.ageMonths ? '' : p.ageMonths,
+    ageDays: p.dateOfBirth || !p.ageDays ? '' : p.ageDays,
     gender: p.gender,
     mobile: p.mobile ?? '',
     alternateMobile: p.alternateMobile ?? '',
@@ -173,8 +184,12 @@ export function PatientForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
           <Field label="Date of birth" htmlFor="dateOfBirth" error={e.dateOfBirth?.message} hint="Or enter age">
             <Input id="dateOfBirth" type="date" max={new Date().toISOString().slice(0, 10)} {...register('dateOfBirth')} />
           </Field>
-          <Field label="Age (years)" htmlFor="ageYears" error={e.ageYears?.message}>
-            <Input id="ageYears" type="number" inputMode="numeric" min={0} max={130} disabled={!!dob} {...register('ageYears')} />
+          <Field label="Age (years / months / days)" htmlFor="ageYears" error={e.ageYears?.message ?? e.ageMonths?.message ?? e.ageDays?.message}>
+            <div className="grid grid-cols-3 gap-1.5">
+              <div className="relative"><Input id="ageYears" type="number" inputMode="numeric" min={0} max={130} placeholder="0" aria-label="Years" className="pr-7" disabled={!!dob} {...register('ageYears')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">Y</span></div>
+              <div className="relative"><Input id="ageMonths" type="number" inputMode="numeric" min={0} max={11} placeholder="0" aria-label="Months" className="pr-7" disabled={!!dob} {...register('ageMonths')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">M</span></div>
+              <div className="relative"><Input id="ageDays" type="number" inputMode="numeric" min={0} max={31} placeholder="0" aria-label="Days" className="pr-7" disabled={!!dob} {...register('ageDays')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">D</span></div>
+            </div>
           </Field>
           <Field label="CNIC" htmlFor="cnic" error={e.cnic?.message}>
             <Input id="cnic" inputMode="numeric" placeholder="12345-1234567-1" {...register('cnic')} />

@@ -1,6 +1,7 @@
 import { patientSchema, toPatientInput } from '@/components/patients/patient-form';
 import { csvCell, toCsv } from '@/lib/csv';
 import { previewFlag, rangeText } from '@/lib/flags';
+import { formatAge } from '@/lib/utils';
 
 // Numbers below are arbitrary TEST FIXTURES, not clinical reference values.
 describe('previewFlag', () => {
@@ -35,6 +36,21 @@ describe('CSV export', () => {
 
 describe('patient form validation', () => {
   const base = { name: 'Test Patient', gender: 'female' as const, mobile: '0300-1234567' };
+
+  it('sends age as years, months and days (empty parts count as 0)', () => {
+    const input = toPatientInput(patientSchema.parse({ ...base, ageYears: '', ageMonths: '5', ageDays: '10' }));
+    expect(input).toMatchObject({ ageYears: 0, ageMonths: 5, ageDays: 10 });
+    expect(patientSchema.safeParse({ ...base, ageMonths: '12' }).success).toBe(false);
+  });
+
+  it('formats ages like the report', () => {
+    expect(formatAge({ ageYears: 25 })).toBe('25 Y');
+    expect(formatAge({ ageYears: 2, ageMonths: 3, ageDays: 0 })).toBe('2 Y 3 M');
+    expect(formatAge({ ageYears: 0, ageMonths: 5, ageDays: 10 })).toBe('5 M 10 D');
+    expect(formatAge({ ageYears: 0 })).toBe('< 1 Y');
+    expect(formatAge({})).toBe('—');
+    expect(formatAge({ dateOfBirth: '2026-01-20' }, new Date('2026-03-25T12:00:00Z'))).toBe('2 M 5 D');
+  });
 
   it('accepts a patient without age, date of birth or mobile', () => {
     const r = patientSchema.parse({ name: 'Test Patient', gender: 'female', mobile: '', ageYears: '' });

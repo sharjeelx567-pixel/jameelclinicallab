@@ -327,13 +327,13 @@ tbody > tr:nth-child(n + 16) { animation-delay: 450ms; }
      body's bottom padding (repeated per page by box-decoration-break: clone) keeps results above it.
      --report-footer-h is the footer's measured height (set by ReportDocument). */
   body:has(.report-footer) {
-    padding-bottom: calc(var(--report-footer-h, 46mm) + 24mm) !important;
+    padding-bottom: calc(var(--report-footer-h, 40mm) + 16mm) !important;
   }
   .report-footer {
     position: fixed;
     left: 12mm;
     right: 12mm;
-    bottom: 18mm;
+    bottom: 13mm;
     margin: 0 !important;
     background: #fff;
   }

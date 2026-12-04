@@ -121,6 +121,14 @@ describe('complete laboratory workflow', () => {
     expect(res.body.data.ageYears).toBeUndefined();
   });
 
+  it('stores an age in years, months and days', async () => {
+    const res = await api().post('/api/v1/patients').set(as(R)).send({ name: 'Test Patient Baby', gender: 'female', ageYears: 0, ageMonths: 5, ageDays: 10 });
+    expect(res.status).toBe(201);
+    expect(res.body.data).toMatchObject({ ageYears: 0, ageMonths: 5, ageDays: 10 });
+    const bad = await api().post('/api/v1/patients').set(as(R)).send({ name: 'Test Patient Baby Two', gender: 'female', ageMonths: 12 });
+    expect(bad.status).toBe(400);
+  });
+
   it('validates input with field-level errors', async () => {
     const res = await api().post('/api/v1/patients').set(as(R)).send({ name: '', gender: 'x', mobile: '12' });
     expect(res.status).toBe(400);
