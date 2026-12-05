@@ -146,7 +146,8 @@ export function ReportDocument({
             ) : (
               <>
                 {t.values.map((v, j) => {
-                  const abnormal = v.flag !== 'normal' && v.flag !== 'no_range';
+                  // H / L / HH / LL are printed; the 'A' (abnormal) flag is not shown on reports.
+                  const abnormal = v.flag !== 'normal' && v.flag !== 'no_range' && v.flag !== 'abnormal';
                   const heading = v.section && v.section !== t.values[j - 1]?.section ? v.section : null;
                   return (
                     <Fragment key={`${v.parameterName}-${j}`}>
