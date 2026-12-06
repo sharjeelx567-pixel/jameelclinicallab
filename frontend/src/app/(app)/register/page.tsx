@@ -209,52 +209,52 @@ export default function RegisterAndBillPage() {
               {mode === 'existing' ? (
                 <PatientPicker value={existing} onChange={setExisting} />
               ) : (
-                <form className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-                  <Field label="Patient name" htmlFor="r-name" required error={errors.name?.message} className="sm:col-span-2 lg:col-span-3"><Input id="r-name" autoFocus {...register('name')} /></Field>
-                  <Field label="Father / husband name" htmlFor="r-guard" className="lg:col-span-3"><Input id="r-guard" {...register('guardianName')} /></Field>
-                  <Field label="Relation" htmlFor="r-rel" className="lg:col-span-2">
+                <form className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+                  <Field label="Patient name" htmlFor="r-name" required error={errors.name?.message} className="sm:col-span-2 lg:col-span-6"><Input id="r-name" autoFocus {...register('name')} /></Field>
+                  <Field label="Father / husband name" htmlFor="r-guard" className="lg:col-span-6"><Input id="r-guard" {...register('guardianName')} /></Field>
+                  <Field label="Relation" htmlFor="r-rel" className="lg:col-span-3">
                     <Select id="r-rel" {...register('guardianRelation')}><option value="">—</option><option value="father">Father</option><option value="husband">Husband</option><option value="other">Other</option></Select>
                   </Field>
-                  <Field label="Age (Y / M / D)" htmlFor="r-ageYears" error={errors.ageYears?.message ?? errors.ageMonths?.message ?? errors.ageDays?.message} className="lg:col-span-2">
+                  <Field label="Age (Y / M / D)" htmlFor="r-ageYears" error={errors.ageYears?.message ?? errors.ageMonths?.message ?? errors.ageDays?.message} className="lg:col-span-6">
                     <div className="grid grid-cols-3 gap-1.5">
               <div className="relative"><Input id="r-ageYears" type="number" inputMode="numeric" min={0} max={130} placeholder="0" aria-label="Years" className="pl-2.5 pr-6 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" {...register('ageYears')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">Y</span></div>
               <div className="relative"><Input id="r-ageMonths" type="number" inputMode="numeric" min={0} max={11} placeholder="0" aria-label="Months" className="pl-2.5 pr-6 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" {...register('ageMonths')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">M</span></div>
               <div className="relative"><Input id="r-ageDays" type="number" inputMode="numeric" min={0} max={31} placeholder="0" aria-label="Days" className="pl-2.5 pr-6 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" {...register('ageDays')} /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">D</span></div>
             </div>
                   </Field>
-                  <Field label="Gender" htmlFor="r-gender" required error={errors.gender?.message} className="lg:col-span-2">
+                  <Field label="Gender" htmlFor="r-gender" required error={errors.gender?.message} className="lg:col-span-3">
                     <Select id="r-gender" {...register('gender')} defaultValue=""><option value="" disabled>Select</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></Select>
                   </Field>
-                  <Field label="Mobile" htmlFor="r-mobile" error={errors.mobile?.message} className="lg:col-span-3"><Input id="r-mobile" inputMode="tel" placeholder="0300-1234567" {...register('mobile')} /></Field>
-                  <Field label="CNIC" htmlFor="r-cnic" error={errors.cnic?.message} className="lg:col-span-3"><Input id="r-cnic" placeholder="12345-1234567-1" {...register('cnic')} /></Field>
-                  <Field label="Collection centre" htmlFor="r-centre" className="lg:col-span-3">
+                  <Field label="Mobile" htmlFor="r-mobile" error={errors.mobile?.message} className="lg:col-span-6"><Input id="r-mobile" inputMode="tel" placeholder="0300-1234567" {...register('mobile')} /></Field>
+                  <Field label="CNIC" htmlFor="r-cnic" error={errors.cnic?.message} className="lg:col-span-6"><Input id="r-cnic" placeholder="12345-1234567-1" {...register('cnic')} /></Field>
+                  <Field label="Collection centre" htmlFor="r-centre" className="lg:col-span-6">
                     <Select id="r-centre" {...register('collectionCenterId')}><option value="">Main laboratory</option>{reference.data?.collectionCenters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
                   </Field>
-                  <Field label="Address" htmlFor="r-addr" className="lg:col-span-3"><Input id="r-addr" {...register('addressLine')} /></Field>
-                  <div className="sm:col-span-2 lg:col-span-6">
+                  <Field label="Address" htmlFor="r-addr" className="lg:col-span-6"><Input id="r-addr" {...register('addressLine')} /></Field>
+                  <div className="sm:col-span-2 lg:col-span-12">
                     <button type="button" onClick={() => setMoreOpen((o) => !o)} className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline" aria-expanded={moreOpen}>
                       <ChevronDown className={cn('size-4 transition-transform', moreOpen && 'rotate-180')} /> {moreOpen ? 'Hide' : 'More'} patient details (optional)
                     </button>
                   </div>
                   {moreOpen && (
                     <>
-                      <Field label="Date of birth" htmlFor="r-dob" hint="Or enter age" error={errors.dateOfBirth?.message} className="lg:col-span-2"><Input id="r-dob" type="date" max={new Date().toISOString().slice(0, 10)} {...register('dateOfBirth')} /></Field>
-                      <Field label="Alternate mobile" htmlFor="r-alt" error={errors.alternateMobile?.message} className="lg:col-span-2"><Input id="r-alt" inputMode="tel" {...register('alternateMobile')} /></Field>
-                      <Field label="Email" htmlFor="r-email" error={errors.email?.message} className="lg:col-span-2"><Input id="r-email" type="email" {...register('email')} /></Field>
-                      <Field label="Patient category" htmlFor="r-cat" className="lg:col-span-2">
+                      <Field label="Date of birth" htmlFor="r-dob" hint="Or enter age" error={errors.dateOfBirth?.message} className="lg:col-span-4"><Input id="r-dob" type="date" max={new Date().toISOString().slice(0, 10)} {...register('dateOfBirth')} /></Field>
+                      <Field label="Alternate mobile" htmlFor="r-alt" error={errors.alternateMobile?.message} className="lg:col-span-4"><Input id="r-alt" inputMode="tel" {...register('alternateMobile')} /></Field>
+                      <Field label="Email" htmlFor="r-email" error={errors.email?.message} className="lg:col-span-4"><Input id="r-email" type="email" {...register('email')} /></Field>
+                      <Field label="Patient category" htmlFor="r-cat" className="lg:col-span-4">
                         <Select id="r-cat" {...register('category')}><option value="">—</option>{reference.data?.patientCategories.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
                       </Field>
-                      <Field label="Branch" htmlFor="r-branch" className="lg:col-span-2">
+                      <Field label="Branch" htmlFor="r-branch" className="lg:col-span-4">
                         <Select id="r-branch" {...register('branchId')}><option value="">—</option>{reference.data?.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select>
                       </Field>
-                      <Field label="Sample collection location" htmlFor="r-loc" className="lg:col-span-2"><Input id="r-loc" placeholder="e.g. Lab, Home, Ward 3" {...register('sampleCollectionLocation')} /></Field>
-                      <Field label="Province" htmlFor="r-prov" className="lg:col-span-2">
+                      <Field label="Sample collection location" htmlFor="r-loc" className="lg:col-span-4"><Input id="r-loc" placeholder="e.g. Lab, Home, Ward 3" {...register('sampleCollectionLocation')} /></Field>
+                      <Field label="Province" htmlFor="r-prov" className="lg:col-span-4">
                         <Select id="r-prov" {...register('province')}><option value="">—</option>{PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}</Select>
                       </Field>
-                      <Field label="District" htmlFor="r-dist" className="lg:col-span-2"><Input id="r-dist" {...register('district')} /></Field>
-                      <Field label="Tehsil" htmlFor="r-teh" className="lg:col-span-2"><Input id="r-teh" {...register('tehsil')} /></Field>
-                      <Field label="Union council" htmlFor="r-uc" className="lg:col-span-3"><Input id="r-uc" {...register('unionCouncil')} /></Field>
-                      <Field label="Notes" htmlFor="r-notes" className="lg:col-span-3"><Input id="r-notes" {...register('notes')} /></Field>
+                      <Field label="District" htmlFor="r-dist" className="lg:col-span-4"><Input id="r-dist" {...register('district')} /></Field>
+                      <Field label="Tehsil" htmlFor="r-teh" className="lg:col-span-4"><Input id="r-teh" {...register('tehsil')} /></Field>
+                      <Field label="Union council" htmlFor="r-uc" className="lg:col-span-6"><Input id="r-uc" {...register('unionCouncil')} /></Field>
+                      <Field label="Notes" htmlFor="r-notes" className="lg:col-span-6"><Input id="r-notes" {...register('notes')} /></Field>
                     </>
                   )}
                   <button type="submit" hidden aria-hidden tabIndex={-1} />
