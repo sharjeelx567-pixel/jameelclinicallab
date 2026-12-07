@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useRef } from 'react';
+import { QrCode } from '@/components/shared/codes';
 import { LabLogoMark } from '@/components/shared/lab-logo';
 import { FLAG_META, LAB_NAME_URDU } from '@/constants';
 import { cn, formatDateTime, titleCase } from '@/lib/utils';
@@ -34,6 +35,7 @@ const DEFAULT_PROVISO =
  */
 export function ReportDocument({
   report,
+  verifyBase,
   current,
 }: {
   report: Report;
@@ -96,7 +98,7 @@ export function ReportDocument({
       )}
 
       {/* Letterhead */}
-      {/* Logo on the left; an equal empty column on the right keeps the name centred on the page. */}
+      {/* Logo on the left, verification QR on the right (same width), so the name stays centred on the page. */}
       <header className="grid grid-cols-[22mm_1fr_22mm] items-center gap-2">
         <LabLogoMark className="size-[22mm]" alt={s.lab.name} />
         <div className="min-w-0 text-center">
@@ -105,7 +107,10 @@ export function ReportDocument({
         {s.lab.tagline && <p className="mt-1 text-[9.5pt] italic text-[#555f6b]">{s.lab.tagline}</p>}
         {s.lab.address && <p className="mt-1 text-[10.5pt] font-bold text-[#1f2933]">{s.lab.address}</p>}
         </div>
-        <span aria-hidden />
+        <div className="flex flex-col items-center gap-0.5">
+          <QrCode value={`${verifyBase}/${report.verificationCode}`} size={70} />
+          <span className="text-[6.5pt] font-semibold text-[#555f6b]">Scan to verify</span>
+        </div>
       </header>
       <div className="mt-2.5 border-b-[3px] border-[#174a7c]" />
       <p className="mt-3 bg-[#174a7c] py-[5px] text-center text-[11pt] font-bold uppercase tracking-[0.12em] text-white">
