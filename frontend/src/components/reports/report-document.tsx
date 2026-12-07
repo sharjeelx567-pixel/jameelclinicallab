@@ -1,9 +1,7 @@
 'use client';
 
-import { Fragment, type ReactNode, useEffect, useRef } from 'react';
-import { Barcode, QrCode } from '@/components/shared/codes';
-import { LabLogoMark } from '@/components/shared/lab-logo';
-import { FLAG_META } from '@/constants';
+import { Fragment, useEffect, useRef } from 'react';
+import { FLAG_META, LAB_NAME_URDU } from '@/constants';
 import { cn, formatDateTime, titleCase } from '@/lib/utils';
 import type { Report, ReportSignatory } from '@/types';
 
@@ -18,6 +16,12 @@ const niceName = (s: string) =>
     ? s.replace(/[A-Z0-9]+/g, (w) => (ABBREVIATIONS.has(w) || /\d/.test(w) || !/[AEIOU]/.test(w) ? w : w[0] + w.slice(1).toLowerCase()))
     : s;
 
+/** Result table columns: TEST NAME / RESULT / UNITS / NORMAL VALUE. */
+const GRID = 'grid grid-cols-[43%_18%_17%_22%] px-2.5';
+const REPORT_FONT = 'Verdana, "DejaVu Sans", Geneva, Tahoma, sans-serif';
+/** Page-margin text (Report No. / Page X of Y) on printed pages. */
+const MARGIN_BOX = 'font-family: Verdana, "DejaVu Sans", sans-serif; font-size: 8pt; color: #6b7683; vertical-align: top; padding-top: 2mm; border-top: 1px solid #c5ced8;';
+
 const DEFAULT_PROVISO =
   'This report relates only to the sample(s) received. Results should be interpreted by a qualified clinician in the clinical context.';
 
@@ -29,8 +33,6 @@ const DEFAULT_PROVISO =
  */
 export function ReportDocument({
   report,
-  verifyBase,
-  printedBy,
   current,
 }: {
   report: Report;
@@ -68,15 +70,24 @@ export function ReportDocument({
       root.style.removeProperty('--report-footer-h');
     };
   }, []);
-  const Row = ({ k, v }: { k: string; v?: ReactNode }) => (
-    <div className="grid grid-cols-[7.8rem_1fr] gap-1 py-[1px]">
-      <span className="text-slate-900">{k}</span>
-      <span className="font-bold">: {v || '—'}</span>
-    </div>
-  );
+  const now = formatDateTime(new Date().toISOString());
+  const bottomLine = `Report No. ${report.reportNumber}${s.lab.phone ? ` | For any query please contact: ${s.lab.phone}` : ` | Thank you for choosing ${s.lab.name}`}`;
+  // Printed pages: "Report No. … | For any query …" bottom-left and "Page X of Y" bottom-right of EVERY page
+  // (CSS page-margin boxes; the browser fills in the page numbers).
+  const pageCss = `@media print {
+  @page {
+    margin: 0 12mm 14mm 12mm;
+    @bottom-left { content: ${JSON.stringify(bottomLine)}; ${MARGIN_BOX} text-align: left; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); ${MARGIN_BOX} text-align: right; }
+  }
+}`;
+  const cell = 'border border-[#dde3ea] px-2.5 py-[5px] align-top';
+  const label = `${cell} w-[30mm] whitespace-nowrap font-bold text-[#22313f]`;
+  const value = `${cell} text-[#1f2933]`;
 
   return (
-    <article className="print-area print-doc relative mx-auto flex min-h-[273mm] w-full max-w-[210mm] flex-col overflow-hidden bg-white p-[10mm] text-[10pt] font-medium leading-snug text-black shadow-elevated print:min-h-0 print:overflow-visible sm:p-[12mm]">
+    <article className="report-sheet print-area relative mx-auto flex min-h-[273mm] w-full max-w-[210mm] flex-col overflow-hidden bg-white p-[10mm] text-[9.5pt] leading-snug text-[#1f2933] shadow-elevated print:min-h-0 print:overflow-visible print:p-0 sm:p-[12mm]" style={{ fontFamily: REPORT_FONT }}>
+      <style>{pageCss}</style>
       {watermark && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
           <span className={cn('-rotate-[30deg] select-none text-[64pt] font-black tracking-widest opacity-[0.07] sm:text-[88pt]', report.status === 'superseded' ? 'text-red-700' : 'text-slate-900')}>{report.status.toUpperCase()}</span>
@@ -84,87 +95,79 @@ export function ReportDocument({
       )}
 
       {/* Letterhead */}
-      <header className="flex items-center gap-4">
-        <LabLogoMark className="size-24 shrink-0" alt={s.lab.name} />
-        <div className="min-w-0 flex-1 text-center">
-          {/* Lab name on ONE line, stretched to the full width of the letterhead. */}
-          <h1 className="text-slate-900" aria-label={s.lab.name}>
-            <svg viewBox="0 0 1000 50" className="block h-auto w-full" aria-hidden>
-              <text x="500" y="45" textAnchor="middle" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="currentColor" className="font-serif" fontSize="56" fontWeight="700">
-                {s.lab.name.toUpperCase()}
-              </text>
-            </svg>
-          </h1>
-          {s.lab.tagline && <p className="mt-0.5 text-[11.5pt] font-bold leading-tight tracking-wide text-[#15803d] print:text-black">{s.lab.tagline}</p>}
-          {s.lab.address && <p className="text-[9.5pt] font-semibold">{s.lab.address}</p>}
-        </div>
+      <header className="text-center">
+        <h1 className="text-[21pt] font-bold leading-tight tracking-[0.04em] text-[#174a7c]">{s.lab.name.toUpperCase()}</h1>
+        {/jameel/i.test(s.lab.name) && <p dir="rtl" lang="ur" className="mt-1 text-[13pt] font-bold leading-tight text-[#174a7c]">{LAB_NAME_URDU}</p>}
+        {s.lab.tagline && <p className="mt-1 text-[9.5pt] italic text-[#555f6b]">{s.lab.tagline}</p>}
+        {s.lab.address && <p className="mt-1 text-[10.5pt] font-bold text-[#1f2933]">{s.lab.address}</p>}
       </header>
-      <p className="mt-1 border-b-2 border-slate-800 pb-1 text-center font-serif text-[11.5pt] font-bold uppercase tracking-wide">
+      <div className="mt-2.5 border-b-[3px] border-[#174a7c]" />
+      <p className="mt-3 bg-[#174a7c] py-[5px] text-center text-[11pt] font-bold uppercase tracking-[0.12em] text-white">
         Clinical Laboratory Report
-        {(report.status === 'interim' || report.status === 'superseded') && <span className="ml-2 align-middle text-[8pt] font-bold text-amber-700">({report.status})</span>}
+        {watermark && <span className="ml-2 align-middle text-[8pt] font-bold">({report.status})</span>}
       </p>
 
       {/* Patient block */}
-      <section className="grid grid-cols-2 gap-6 border-b-2 border-slate-800 py-2 text-[10pt]">
-        <div>
-          <Row k="Patient Name" v={s.patient.name} />
-          {s.patient.guardian && <Row k="Father/Husband" v={s.patient.guardian} />}
-          <Row k="Age & Gender" v={`${s.patient.age ?? '—'} ${titleCase(s.patient.gender)}`} />
-          <Row k="MR No." v={s.patient.mrNumber} />
-          <Row k="Referred By" v={s.doctorName ?? 'Self'} />
-        </div>
-        <div className="flex flex-col">
-          <Row k="Lab No. #" v={s.orderNumber} />
-          <Row k="Sample Date & Time" v={formatDateTime(s.samples[0]?.collectedAt ?? s.registeredAt)} />
-          <Row k="Report Date & Time" v={formatDateTime(report.generatedAt)} />
-          <div className="mt-1 flex items-end justify-end gap-3">
-            <Barcode value={s.orderNumber} height={26} width={1.1} displayValue={false} />
-            <QrCode value={`${verifyBase}/${report.verificationCode}`} size={46} />
-          </div>
-        </div>
-      </section>
+      <table className="mt-3 w-full border-collapse text-[9.5pt]">
+        <tbody>
+          <tr>
+            <td className={label}>Patient Name</td><td className={cn(value, 'font-bold')}>: {s.patient.name}</td>
+            <td className={label}>Lab No. #</td><td className={value}>: {s.orderNumber}</td>
+          </tr>
+          <tr>
+            <td className={label}>Age &amp; Gender</td><td className={value}>: {s.patient.age ?? '—'} {titleCase(s.patient.gender)}</td>
+            <td className={label}>Sample Date &amp; Time</td><td className={value}>: {formatDateTime(s.samples[0]?.collectedAt ?? s.registeredAt)}</td>
+          </tr>
+          <tr>
+            <td className={label}>MR No.</td><td className={value}>: {s.patient.mrNumber}</td>
+            <td className={label}>Report Date &amp; Time</td><td className={value}>: {formatDateTime(report.generatedAt)}</td>
+          </tr>
+          <tr>
+            <td className={label}>Referred By</td><td className={value}>: {s.doctorName ?? 'Self'}</td>
+            <td className={label}>Report No.</td><td className={value}>: {report.reportNumber}</td>
+          </tr>
+        </tbody>
+      </table>
 
       {/* Results, grouped by department */}
-      <section className="mt-2 space-y-3">
+      <section className="mt-3">
+        <div className={cn(GRID, 'border-y-2 border-[#174a7c] bg-[#dfe7f0] py-[4px] text-[9.5pt] font-bold uppercase text-[#1b2a3a]')}>
+          <span>Test Name</span><span>Result</span><span>Units</span><span>Normal Value</span>
+        </div>
         {tests.map((t, i) => (
           // Short tests never split across pages; a long one (e.g. a full CBC) may continue on the
           // next page rather than leaving the first page empty.
           <div key={t.resultId} className={cn(t.values.length <= 15 && 'print-avoid-break')}>
             {(i === 0 || tests[i - 1].category !== t.category) && (
-              <>
-                <h2 className="mt-1 text-center font-serif text-[12pt] font-bold uppercase tracking-wide">{t.category}</h2>
-                <div className="grid grid-cols-[40%_18%_17%_25%] border-y-2 border-slate-800 bg-slate-200 px-3 py-1 text-[9.5pt] font-bold uppercase">
-                  <span>Test Name</span><span>Result</span><span>Units</span><span>Normal Value</span>
-                </div>
-              </>
+              <div className="border-b border-[#b9c8d8] bg-[#f1f5f9] px-2.5 py-[4px] text-[9.5pt] font-bold uppercase text-[#1d5c96]">{t.category}</div>
             )}
-            <div className="mt-1 border-b border-slate-500 bg-slate-200 px-3 py-[2px] text-[10pt] font-bold uppercase text-black">
+            <div className="border-b border-[#e3e8ee] bg-[#f8fafc] px-2.5 py-[4px] text-[9.5pt] font-bold uppercase text-[#1b2a3a]">
               {t.testName}
             </div>
             {t.status === 'pending' ? (
-              <p className="px-3 py-1 text-[8.5pt] italic text-slate-800">Result pending — will be issued after verification.</p>
+              <p className="px-2.5 py-1 text-[8.5pt] italic">Result pending — will be issued after verification.</p>
             ) : (
               <>
                 {t.values.map((v, j) => {
-                  // H / L / HH / LL are printed; the 'A' (abnormal) flag is not shown on reports.
+                  // H / L / HH / LL are printed (in red); the 'A' (abnormal) flag is not shown on reports.
                   const abnormal = v.flag !== 'normal' && v.flag !== 'no_range' && v.flag !== 'abnormal';
                   const heading = v.section && v.section !== t.values[j - 1]?.section ? v.section : null;
                   return (
                     <Fragment key={`${v.parameterName}-${j}`}>
-                    {heading && <div className="mx-3 mt-1.5 w-1/2 border-l-4 border-black bg-slate-300 px-1.5 py-[1px] text-[9.5pt] font-bold uppercase italic text-black">{heading}</div>}
-                    <div className="grid grid-cols-[40%_18%_17%_25%] px-3 py-[7px] text-[10pt] print:break-inside-avoid print:py-[8px] text-black last:border-b-0">
-                      <span className="text-[9.5pt]">{niceName(v.parameterName === 'Result' ? t.testName : v.parameterName)}</span>
-                      <span className={cn('tabular font-semibold', abnormal && 'font-extrabold')}>
-                        {v.value}
-                        {abnormal && <span className="ml-1.5 text-[8.5pt]">{FLAG_META[v.flag]?.short}</span>}
-                      </span>
-                      <span>{v.unit}</span>
-                      <span className="whitespace-pre-line">{v.range || <span className="text-black">—</span>}</span>
-                    </div>
+                      {heading && <div className="border-b border-[#e3e8ee] px-2.5 py-[3px] text-[9pt] font-bold uppercase italic">{heading}</div>}
+                      <div className={cn(GRID, 'border-b border-[#e3e8ee] py-[4px] text-[9.5pt] print:break-inside-avoid')}>
+                        <span>{niceName(v.parameterName === 'Result' ? t.testName : v.parameterName)}</span>
+                        <span className={cn('tabular', abnormal && 'font-bold text-[#c62828]')}>
+                          {v.value}
+                          {abnormal && <> {FLAG_META[v.flag]?.short}</>}
+                        </span>
+                        <span>{v.unit}</span>
+                        <span className="whitespace-pre-line">{v.range || '—'}</span>
+                      </div>
                     </Fragment>
                   );
                 })}
-                {t.comment && <p className="px-3 pt-0.5 text-[9pt] italic text-slate-900">Comment: {t.comment}</p>}
+                {t.comment && <p className="border-b border-[#e3e8ee] px-2.5 py-1 text-[8.5pt] italic">Comment: {t.comment}</p>}
               </>
             )}
           </div>
@@ -173,25 +176,26 @@ export function ReportDocument({
 
       {/* Footer: at the bottom of the sheet on screen; when printed, at the bottom of EVERY page. */}
       <footer ref={footerRef} className="report-footer print-avoid-break mt-auto pt-6 text-[9pt] print:pt-0">
-        <p className="flex flex-wrap justify-between gap-x-4 border-b-2 border-slate-800 pb-0.5 text-[9pt] font-semibold">
-          <span>Electronically verified, no signature(s) required.</span>
-          <span className="font-bold">Not valid for any court</span>
-        </p>
-        <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 py-1.5">
+        <p className="text-center text-[9.5pt] italic text-[#555f6b]">Electronically verified, no signature(s) required.</p>
+        <div className="mt-2 grid border-t-2 border-[#9fb3c8] pt-2" style={{ gridTemplateColumns: `repeat(${staff.length}, minmax(0, 1fr))` }}>
           {staff.map((p) => (
-            <div key={p.name} className="min-w-0 first:text-left last:text-right [&:not(:first-child):not(:last-child)]:text-center">
-              <p className="text-[9.5pt] font-bold">{p.name}</p>
-              {'qualification' in p && p.qualification && <p className="text-[8.5pt]">{p.qualification}</p>}
+            <div key={p.name} className="min-w-0 px-1 text-center">
+              <p className="text-[9.5pt] font-bold text-[#1b2a3a]">{p.name}</p>
+              {'qualification' in p && p.qualification && <p className="text-[9pt] text-[#555f6b]">{p.qualification}</p>}
             </div>
           ))}
         </div>
-        <p className="border-t-2 border-slate-800 pt-1 text-[8.5pt]"><strong>Proviso:</strong> {s.lab.reportFooter || DEFAULT_PROVISO}</p>
-        <div className="mt-1 flex flex-wrap justify-between gap-2 text-[8.5pt] text-slate-900">
-          <span>Print Date &amp; Time: {formatDateTime(new Date().toISOString())}</span>
-          <span>Report No. {report.reportNumber}{s.lab.phone ? ` · For any query please contact: ${s.lab.phone}` : ` · Thank you for choosing ${s.lab.name}`}</span>
-          {printedBy && <span>Printed By: {printedBy}</span>}
+        <div className="mt-2 grid grid-cols-[1fr_auto] gap-6 border-t border-dashed border-[#c5ced8] pt-2 text-[9pt]">
+          <p><strong>Not valid for any court</strong> — Proviso: {s.lab.reportFooter || DEFAULT_PROVISO}</p>
+          <p className="max-w-[45mm]">Print Date &amp; Time: {now}</p>
         </div>
       </footer>
+      {/* On screen only; printed pages get this line in the page margin (see pageCss). Kept outside the
+          footer so it is not counted in the footer height reserved on printed pages. */}
+      <div className="mt-6 flex justify-between gap-4 border-t border-[#c5ced8] pt-2 text-[8.5pt] text-[#6b7683] print:hidden">
+        <span>{bottomLine}</span>
+        <span>Page 1 of 1</span>
+      </div>
     </article>
   );
 }

@@ -181,6 +181,9 @@ export const HOME_STATUS: StatusMap = {
   cancelled: { label: 'Cancelled', tone: 'danger' },
 };
 
+/** The laboratory's name in Urdu, printed under the English name on reports and bills. */
+export const LAB_NAME_URDU = 'جمیل کلینیکل لیبارٹری';
+
 export const FLAG_META: Record<string, { label: string; short: string; tone: BadgeTone }> = {
   normal: { label: 'Normal', short: '', tone: 'success' },
   low: { label: 'Low', short: 'L', tone: 'info' },
