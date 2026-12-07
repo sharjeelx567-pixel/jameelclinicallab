@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useRef } from 'react';
+import { LabLogoMark } from '@/components/shared/lab-logo';
 import { FLAG_META, LAB_NAME_URDU } from '@/constants';
 import { cn, formatDateTime, titleCase } from '@/lib/utils';
 import type { Report, ReportSignatory } from '@/types';
@@ -95,11 +96,16 @@ export function ReportDocument({
       )}
 
       {/* Letterhead */}
-      <header className="text-center">
-        <h1 className="text-[21pt] font-bold leading-tight tracking-[0.04em] text-[#174a7c]">{s.lab.name.toUpperCase()}</h1>
+      {/* Logo on the left; an equal empty column on the right keeps the name centred on the page. */}
+      <header className="grid grid-cols-[22mm_1fr_22mm] items-center gap-2">
+        <LabLogoMark className="size-[22mm]" alt={s.lab.name} />
+        <div className="min-w-0 text-center">
+        <h1 className="whitespace-nowrap text-[18pt] font-bold leading-tight tracking-[0.02em] text-[#174a7c]">{s.lab.name.toUpperCase()}</h1>
         {/jameel/i.test(s.lab.name) && <p dir="rtl" lang="ur" className="mt-1 text-[13pt] font-bold leading-tight text-[#174a7c]">{LAB_NAME_URDU}</p>}
         {s.lab.tagline && <p className="mt-1 text-[9.5pt] italic text-[#555f6b]">{s.lab.tagline}</p>}
         {s.lab.address && <p className="mt-1 text-[10.5pt] font-bold text-[#1f2933]">{s.lab.address}</p>}
+        </div>
+        <span aria-hidden />
       </header>
       <div className="mt-2.5 border-b-[3px] border-[#174a7c]" />
       <p className="mt-3 bg-[#174a7c] py-[5px] text-center text-[11pt] font-bold uppercase tracking-[0.12em] text-white">

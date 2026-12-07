@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Barcode, QrCode } from '@/components/shared/codes';
+import { LabLogoMark } from '@/components/shared/lab-logo';
 import { LAB_NAME_URDU } from '@/constants';
 import { amountInWords } from '@/lib/amount-words';
 import { cn, formatAge, formatDateTime, titleCase } from '@/lib/utils';
@@ -27,11 +28,16 @@ export function PatientBill({ inv }: { inv: InvoiceData }) {
   return (
     <article className="bill-sheet print-area mx-auto flex min-h-[273mm] w-full min-w-[180mm] max-w-[210mm] flex-col bg-white p-[10mm] text-[9.5pt] leading-snug text-[#1f2933] shadow-elevated print:min-h-0 sm:p-[12mm]" style={{ fontFamily: FONT }}>
       {/* Letterhead */}
-      <header className="text-center">
-        <h1 className="text-[21pt] font-bold leading-tight tracking-[0.04em]" style={{ color: BLUE }}>{inv.lab.name.toUpperCase()}</h1>
+      {/* Logo on the left; an equal empty column on the right keeps the name centred on the page. */}
+      <header className="grid grid-cols-[22mm_1fr_22mm] items-center gap-2">
+        <LabLogoMark className="size-[22mm]" alt={inv.lab.name} />
+        <div className="min-w-0 text-center">
+        <h1 className="whitespace-nowrap text-[18pt] font-bold leading-tight tracking-[0.02em]" style={{ color: BLUE }}>{inv.lab.name.toUpperCase()}</h1>
         {/jameel/i.test(inv.lab.name) && <p dir="rtl" lang="ur" className="mt-1 text-[13pt] font-bold leading-tight" style={{ color: BLUE }}>{LAB_NAME_URDU}</p>}
         {inv.lab.tagline && <p className="mt-1 text-[9.5pt] italic text-[#555f6b]">{inv.lab.tagline}</p>}
         {inv.lab.address && <p className="mt-1 text-[10.5pt] font-bold">{inv.lab.address}</p>}
+        </div>
+        <span aria-hidden />
       </header>
       <div className="mt-2.5 border-b-[3px]" style={{ borderColor: BLUE }} />
       <p className="mt-3 py-[5px] text-center text-[11pt] font-bold uppercase tracking-[0.12em] text-white" style={{ background: BLUE }}>Patient Bill</p>
