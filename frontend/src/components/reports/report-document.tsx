@@ -165,8 +165,8 @@ export function ReportDocument({
                   const heading = v.section && v.section !== t.values[j - 1]?.section ? v.section : null;
                   return (
                     <Fragment key={`${v.parameterName}-${j}`}>
-                      {heading && <div className="border-b border-[#e3e8ee] px-2.5 py-[3px] text-[9pt] font-bold uppercase italic">{heading}</div>}
-                      <div className={cn(GRID, 'border-b border-[#e3e8ee] py-[4px] text-[9.5pt] print:break-inside-avoid')}>
+                      {heading && <div className="px-2.5 py-[3px] text-[9pt] font-bold uppercase italic">{heading}</div>}
+                      <div className={cn(GRID, 'py-[4px] text-[9.5pt] print:break-inside-avoid')}>
                         <span>{niceName(v.parameterName === 'Result' ? t.testName : v.parameterName)}</span>
                         <span className={cn('tabular', abnormal && 'font-bold text-[#c62828]')}>
                           {v.value}
@@ -178,7 +178,7 @@ export function ReportDocument({
                     </Fragment>
                   );
                 })}
-                {t.comment && <p className="border-b border-[#e3e8ee] px-2.5 py-1 text-[8.5pt] italic">Comment: {t.comment}</p>}
+                {t.comment && <p className="px-2.5 py-1 text-[8.5pt] italic">Comment: {t.comment}</p>}
               </>
             )}
           </div>
